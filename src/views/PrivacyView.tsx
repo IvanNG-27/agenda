@@ -16,8 +16,8 @@ export function PrivacyView({ desktop }: { desktop: boolean }) {
       <section className="privacy">
         <SectionHeader>Qué se guarda</SectionHeader>
         <p>
-          Lo que apuntas: asignaturas, tareas, exámenes, eventos, notas, los días que marcas como estudiados y el nombre
-          con el que te saluda la app. Si apuntas citas médicas o cumpleaños, eso puede incluir datos de salud o de otras
+          Lo que apuntas: asignaturas, tareas, exámenes, eventos, notas, los días que marcas como estudiados, tus
+          vacaciones (y cómo quieres ver los festivos) y el nombre con el que te saluda la app. Si apuntas citas médicas o cumpleaños, eso puede incluir datos de salud o de otras
           personas: apunta solo lo que necesites.
         </p>
 

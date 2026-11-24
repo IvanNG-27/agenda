@@ -7,6 +7,9 @@ export type Subject = {
   group?: string;
 };
 
+/** Periodo de vacaciones: esos días se tiñen y se subrayan con su color en los calendarios. */
+export type Vacation = { id: string; name: string; start: string; end: string; color: string };
+
 /** Quien crea algo en un grupo o escribe en su historial (uid de la cuenta y nombre en el grupo). */
 export type Author = { uid: string; name: string };
 
@@ -105,6 +108,12 @@ export type State = {
    * Solo para ella: no ve esas asignaturas ni sus tareas y exámenes; al resto del grupo no le cambia nada.
    */
   groupSkip: string[];
+  /** Periodos de vacaciones (personales; se sincronizan con la cuenta) */
+  vacations: Vacation[];
+  /** Marcar en los calendarios los festivos nacionales de España */
+  showHolidays: boolean;
+  /** Color de los festivos (de la paleta o #rrggbb) */
+  holidayColor: string;
 };
 
 /** owner: quien lo creó (administra) · editor: puede añadir y cambiar · viewer: solo ve */

@@ -182,9 +182,13 @@ service cloud.firestore {
     }
 
     function validProfile(d) {
-      return d.keys().hasOnly(['userName', 'studyLog'])
+      return d.keys().hasOnly(['userName', 'studyLog', 'vacations', 'showHolidays', 'holidayColor'])
         && (!('userName' in d) || (d.userName is string && d.userName.size() <= 40))
-        && (!('studyLog' in d) || dayList(d.studyLog));
+        && (!('studyLog' in d) || dayList(d.studyLog))
+        // Vacaciones: como mucho 30 periodos (cada uno se valida al leerlo)
+        && (!('vacations' in d) || (d.vacations is list && d.vacations.size() <= 30))
+        && (!('showHolidays' in d) || d.showHolidays is bool)
+        && (!('holidayColor' in d) || validColor(d.holidayColor));
     }
 
     function validSubject(d, id) {

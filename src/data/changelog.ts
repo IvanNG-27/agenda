@@ -8,6 +8,14 @@ export type Release = { version: string; changes: string[] };
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.11.0',
+    changes: [
+      '🏖️ Apunta tus vacaciones (Ajustes → Calendario) y esos días saldrán teñidos y subrayados del color que elijas.',
+      '🎉 Los festivos nacionales salen marcados en rojo en el calendario. Puedes cambiar el color o quitarlos.',
+      '✋ Arrastra tareas, exámenes y eventos de un día a otro en el calendario. En el móvil, en Semana: mantén pulsado y suéltalo en otro día.',
+    ],
+  },
+  {
     version: '1.10.0',
     changes: [
       '🕓 En los grupos, cada tarea, examen y nota dice quién la creó y guarda su historial: quién cambió qué y cuándo (antes → después).',

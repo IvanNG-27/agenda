@@ -13,6 +13,9 @@ import { byDate, byDue, colorCss, colorVar, subjectMap, upcomingExams } from '..
 import { eventColor, eventsOn, kindInfo } from '../lib/events';
 import { useUI } from '../ui';
 import { ScopePicker, scoped, useScope } from '../components/ScopePicker';
+import { dayMark, markProps } from '../lib/marks';
+import { moveToDay, useDayDrag } from '../lib/dayDrag';
+import { canEdit } from '../data/store';
 
 type Props = { state: State; today: string; initialDate?: string; initialMode: 'mes' | 'semana' };
 
@@ -26,6 +29,8 @@ export function CalendarView({ state: all, today, initialDate, initialMode }: Pr
   const groupColor = new Map(all.groups.map((g) => [g.id, colorCss(g.color)]));
   const groupName = new Map(all.groups.map((g) => [g.id, g.name]));
   const fromGroup = (id?: string) => (id ? ` · ${groupName.get(id) ?? 'Grupo'}` : '');
+  // Arrastrar una tarea, un examen o un evento a otra casilla lo cambia de día
+  const drag = useDayDrag((item, d) => moveToDay(all, item, d));
   // Al añadir desde el calendario de un grupo, se apunta en ese grupo
   const inGroup = scope !== 'todo' && scope !== 'yo' ? scope : undefined;
   const subjects = subjectMap(state.subjects);
@@ -72,6 +77,7 @@ export function CalendarView({ state: all, today, initialDate, initialMode }: Pr
   const nextTasks = tasksOn(nextDay).filter((t) => !t.done);
   const next = upcomingExams(state.exams, today)[0];
   const isToday = selected === today;
+  const selMark = dayMark(selected, all);
 
   return (
     <>
@@ -153,23 +159,38 @@ export function CalendarView({ state: all, today, initialDate, initialMode }: Pr
               d === today && 'is-today',
               d === selected && 'is-selected',
             ].filter(Boolean).join(' ');
+            const mark = dayMark(d, all);
+            const look = markProps(mark, all, cls);
             return (
-              <div key={d} className={cls} onClick={() => select(d)} onDoubleClick={() => openEditor({ kind: 'task', date: d, group: inGroup })}>
-                <button
-                  type="button"
-                  className="cal__num"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    select(d);
-                  }}
-                  aria-label={`${DOW_LONG[weekday(d)]} ${day(d)} de ${monthName(d)}`}
-                  aria-pressed={d === selected}
-                >
-                  {day(d)}
-                </button>
+              <div
+                key={d}
+                data-day={d}
+                className={look.className}
+                style={look.style}
+                title={[mark.holiday, mark.vacation?.name].filter(Boolean).join(' · ') || undefined}
+                onClick={() => select(d)}
+                onDoubleClick={() => openEditor({ kind: 'task', date: d, group: inGroup })}
+              >
+                <div className="cal__in">
+                <div className="cal__top">
+                  <button
+                    type="button"
+                    className="cal__num"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      select(d);
+                    }}
+                    aria-label={[`${DOW_LONG[weekday(d)]} ${day(d)} de ${monthName(d)}`, mark.holiday, mark.vacation?.name].filter(Boolean).join(', ')}
+                    aria-pressed={d === selected}
+                  >
+                    {day(d)}
+                  </button>
+                  {mark.holiday && <span className="cal__hol">{mark.holiday}</span>}
+                </div>
                 {events.slice(0, limit).map((ev) => (
                   <button
                     key={ev.kind + ev.id}
+                    {...drag({ kind: ev.kind, id: ev.id }, canEdit({ group: ev.group }))}
                     type="button"
                     className={`event${ev.kind === 'exam' ? ' event--exam' : ''}${ev.done ? ' is-done' : ''}${ev.group ? ' event--group' : ''}`}
                     style={{ ...(ev.color ? { borderLeftColor: ev.color } : {}), ...(ev.group ? { ['--g' as string]: groupColor.get(ev.group) } : {}) }}
@@ -183,6 +204,8 @@ export function CalendarView({ state: all, today, initialDate, initialMode }: Pr
                   </button>
                 ))}
                 {events.length > limit && <span className="event__more">+{events.length - limit} más</span>}
+                </div>
+                {mark.vacation && <span className="cal__vac" aria-hidden="true" />}
               </div>
             );
           })}
@@ -192,6 +215,16 @@ export function CalendarView({ state: all, today, initialDate, initialMode }: Pr
       <aside className="panel">
         <p className="kicker">{DOW_LONG[weekday(selected)]}</p>
         <p className="display">{dayMonth(selected)}</p>
+        {selMark.holiday && (
+          <p className="day-tag" style={{ ['--c' as string]: colorCss(all.holidayColor) }}>
+            <span aria-hidden="true">🎉</span> Festivo · {selMark.holiday}
+          </p>
+        )}
+        {selMark.vacation && (
+          <p className="day-tag" style={{ ['--c' as string]: colorCss(selMark.vacation.color) }}>
+            <span aria-hidden="true">🏖️</span> {selMark.vacation.name}
+          </p>
+        )}
 
         {selEvents.length > 0 && (
           <section>

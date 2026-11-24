@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { initialState } from './defaults';
-import type { AgendaEvent, Author, Change, Exam, Group, Note, State, Subject, Task } from './types';
+import type { AgendaEvent, Author, Change, Exam, Group, Note, State, Subject, Task, Vacation } from './types';
 import { examChanges, noteChanges, taskChanges } from '../lib/activity';
 import { todayISO } from '../lib/dates';
 
@@ -22,6 +22,9 @@ function load(): State {
           groupDone: parsed.groupDone ?? {},
           groupStudy: parsed.groupStudy ?? {},
           groupSkip: parsed.groupSkip ?? [],
+          vacations: parsed.vacations ?? [],
+          showHolidays: parsed.showHolidays ?? true,
+          holidayColor: parsed.holidayColor ?? 'subj-rojo',
         };
       }
     }
@@ -98,7 +101,8 @@ export type Remote = {
   removeNote(n: Note): void;
   putSubject(s: Subject, order: number): void;
   removeSubject(s: Subject): void;
-  putProfile(p: { userName: string }): void;
+  /** Datos personales sueltos (nombre, vacaciones, festivos) */
+  putProfile(p: Partial<Pick<State, 'userName' | 'vacations' | 'showHolidays' | 'holidayColor'>>): void;
   putStudyLog(days: string[]): void;
   /** Marca (fecha) o desmarca (null) como terminada para esta persona una tarea de grupo */
   putGroupDone(group: string, task: string, doneAt: string | null): void;
@@ -120,7 +124,9 @@ export const setRemote = (r: Remote | null) => {
 };
 
 /** Aplica datos personales que llegan de la nube sin volver a enviarlos. Lo de los grupos se conserva. */
-export function applyRemote(patch: Partial<Pick<State, 'userName' | 'studyLog' | ListKey>>) {
+export function applyRemote(
+  patch: Partial<Pick<State, 'userName' | 'studyLog' | 'vacations' | 'showHolidays' | 'holidayColor' | ListKey>>,
+) {
   const next = { ...state, ...patch } as State;
   for (const key of LISTS) {
     if (patch[key]) (next[key] as Item[]) = [...(patch[key] as Item[]), ...(state[key] as Item[]).filter((x) => x.group)];
@@ -412,6 +418,26 @@ export const actions = {
     const on = !state.groupSkip.includes(key);
     set({ ...state, groupSkip: on ? [...state.groupSkip, key] : state.groupSkip.filter((k) => k !== key) });
     remote?.putGroupSkip(subject.group, subject.id, on);
+  },
+  // ---------- Vacaciones y festivos ----------
+  addVacation(v: Omit<Vacation, 'id'>) {
+    const vacations = [...state.vacations, { ...v, id: uid() }];
+    set({ ...state, vacations });
+    remote?.putProfile({ vacations });
+  },
+  updateVacation(id: string, patch: Partial<Omit<Vacation, 'id'>>) {
+    const vacations = state.vacations.map((v) => (v.id === id ? { ...v, ...patch } : v));
+    set({ ...state, vacations });
+    remote?.putProfile({ vacations });
+  },
+  deleteVacation(id: string) {
+    const vacations = state.vacations.filter((v) => v.id !== id);
+    set({ ...state, vacations });
+    remote?.putProfile({ vacations });
+  },
+  setHolidays(patch: Partial<Pick<State, 'showHolidays' | 'holidayColor'>>) {
+    set({ ...state, ...patch });
+    remote?.putProfile(patch);
   },
   setUserName(userName: string) {
     set({ ...state, userName });

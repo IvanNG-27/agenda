@@ -1,11 +1,14 @@
-import type { AgendaEvent, Exam } from '../data/types';
+import type { AgendaEvent, Exam, State } from '../data/types';
+import { dayMark, markProps } from '../lib/marks';
 import { occursOn } from '../lib/events';
 import { addDays, day, DOW_LETTER, monthName, startOfMonth, startOfWeek } from '../lib/dates';
 import { navigate } from '../ui';
 import { SectionHeader } from './Common';
 
 /** Mini-calendario del mes (escritorio, panel derecho de "Hoy"). */
-export function MiniCalendar({ today, exams, events }: { today: string; exams: Exam[]; events: AgendaEvent[] }) {
+type Marks = Pick<State, 'vacations' | 'showHolidays' | 'holidayColor'>;
+
+export function MiniCalendar({ today, exams, events, marks }: { today: string; exams: Exam[]; events: AgendaEvent[]; marks: Marks }) {
   const first = startOfMonth(today);
   const month = first.slice(0, 7);
   const start = startOfWeek(first);
@@ -22,6 +25,7 @@ export function MiniCalendar({ today, exams, events }: { today: string; exams: E
         ))}
         {cells.map((d) => {
           const hasEvent = events.some((e) => occursOn(e, d));
+          const mark = dayMark(d, marks);
           const cls = [
             'mini__day',
             d === today && 'is-today',
@@ -29,11 +33,14 @@ export function MiniCalendar({ today, exams, events }: { today: string; exams: E
             hasEvent && 'has-event',
             d.slice(0, 7) !== month && 'is-other',
           ].filter(Boolean).join(' ');
+          const look = markProps(mark, marks, cls);
           return (
             <button
               key={d}
               type="button"
-              className={cls}
+              className={look.className}
+              style={look.style}
+              title={[mark.holiday, mark.vacation?.name].filter(Boolean).join(' · ') || undefined}
               onClick={() => navigate({ name: 'calendario', date: d })}
               aria-label={`${day(d)} de ${monthName(d)}${examDays.has(d) ? ', hay examen' : ''}${hasEvent ? ', hay eventos' : ''}`}
             >

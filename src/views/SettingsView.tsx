@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import type { Group, State } from '../data/types';
+import type { Group, State, Vacation } from '../data/types';
 import { actions, canEdit, personalOnly } from '../data/store';
-import { downloadBackup, MAX_BACKUP_BYTES, parseBackup } from '../data/backup';
+import { downloadBackup, MAX_BACKUP_BYTES, MAX_VACATIONS, parseBackup } from '../data/backup';
 import { nextColor, shortFrom } from '../data/defaults';
 import type { Subject } from '../data/types';
 import { SectionHeader } from '../components/Common';
@@ -52,6 +52,8 @@ export function SettingsView({ state, desktop }: Props) {
       </section>
 
       <SubjectsSection state={state} />
+
+      <CalendarSection state={state} />
 
       <GroupsSection state={state} />
 
@@ -104,6 +106,145 @@ function SubjectsSection({ state, group }: { state: State; group?: Group }) {
 
 const ROLE_LABEL = { owner: 'Administras', editor: 'Puedes editar', viewer: 'Solo lectura' } as const;
 const formatCode = (c: string) => `${c.slice(0, 5)}-${c.slice(5)}`;
+
+/** Festivos nacionales (y su color) y periodos de vacaciones. */
+function CalendarSection({ state }: { state: State }) {
+  const [adding, setAdding] = useState(false);
+  const vacations = [...state.vacations].sort((a, b) => a.start.localeCompare(b.start));
+  return (
+    <section>
+      <SectionHeader>Calendario</SectionHeader>
+      <div className="list">
+        <div className="subject-edit">
+          <label className="check-row">
+            <button
+              type="button"
+              className="checkbox"
+              role="checkbox"
+              aria-checked={state.showHolidays}
+              onClick={() => actions.setHolidays({ showHolidays: !state.showHolidays })}
+            >
+              {state.showHolidays && <Icon name="check" size={16} />}
+            </button>
+            <span>Marcar los festivos nacionales</span>
+          </label>
+          {state.showHolidays && (
+            <>
+              <Swatches label="Color de los festivos" value={state.holidayColor} onChange={(holidayColor) => actions.setHolidays({ holidayColor })} />
+              <p className="backup__text">
+                Los de toda España: Año Nuevo, Reyes, Viernes Santo, 1 de mayo, 15 de agosto, 12 de octubre, Todos los Santos,
+                Constitución, Inmaculada y Navidad. Los autonómicos y locales, apúntalos como vacaciones.
+              </p>
+            </>
+          )}
+        </div>
+
+        <h3 className="group-card__title cal-settings__title">Vacaciones</h3>
+        {vacations.length === 0 && !adding && (
+          <p className="backup__text">Apunta tus vacaciones y esos días saldrán de su color y subrayados en el calendario.</p>
+        )}
+        {vacations.map((v) => (
+          <VacationEditor key={v.id} vacation={v} />
+        ))}
+        {adding ? (
+          <NewVacation count={state.vacations.length} onDone={() => setAdding(false)} />
+        ) : (
+          state.vacations.length < MAX_VACATIONS && (
+            <button type="button" className="add-dashed" onClick={() => setAdding(true)}>
+              + Añadir vacaciones
+            </button>
+          )
+        )}
+      </div>
+    </section>
+  );
+}
+
+const VAC_COLORS = ['subj-cielo', 'subj-ambar', 'subj-verde', 'subj-lavanda', 'subj-coral', 'subj-turquesa'];
+
+function NewVacation({ count, onDone }: { count: number; onDone: () => void }) {
+  const [name, setName] = useState('');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [color, setColor] = useState(VAC_COLORS[count % VAC_COLORS.length]);
+  const valid = name.trim() !== '' && start !== '' && end !== '' && end >= start;
+  return (
+    <form
+      className="subject-edit subject-edit--new"
+      aria-label="Nuevas vacaciones"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!valid) return;
+        actions.addVacation({ name: name.trim().slice(0, 60), start, end, color });
+        onDone();
+      }}
+    >
+      <label className="field">
+        <span className="field__label">Nombre</span>
+        <input className="input" value={name} maxLength={60} autoFocus placeholder="Navidad, Semana Santa, Fiestas del pueblo…" onChange={(e) => setName(e.target.value)} />
+      </label>
+      <div className="form__row">
+        <label className="field">
+          <span className="field__label">Desde</span>
+          <input className="input" type="date" value={start} onChange={(e) => { setStart(e.target.value); if (!end || end < e.target.value) setEnd(e.target.value); }} />
+        </label>
+        <label className="field">
+          <span className="field__label">Hasta</span>
+          <input className="input" type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} />
+        </label>
+      </div>
+      <Swatches label="Color del subrayado" value={color} onChange={setColor} />
+      <div className="backup__actions">
+        <button type="submit" className="btn" disabled={!valid}>
+          Añadir
+        </button>
+        <button type="button" className="btn btn--secondary" onClick={onDone}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function VacationEditor({ vacation: v }: { vacation: Vacation }) {
+  const [confirming, setConfirming] = useState(false);
+  const days = Math.round((new Date(v.end + 'T12:00:00').getTime() - new Date(v.start + 'T12:00:00').getTime()) / 86400000) + 1;
+  return (
+    <div className="subject-edit vac-edit" style={{ ['--vac' as string]: colorCss(v.color) }}>
+      <label className="field">
+        <span className="field__label">Nombre · {days === 1 ? '1 día' : `${days} días`}</span>
+        <input className="input" value={v.name} maxLength={60} onChange={(e) => actions.updateVacation(v.id, { name: e.target.value })} onBlur={(e) => !e.target.value.trim() && actions.updateVacation(v.id, { name: 'Vacaciones' })} />
+      </label>
+      <div className="form__row">
+        <label className="field">
+          <span className="field__label">Desde</span>
+          <input className="input" type="date" value={v.start} onChange={(e) => e.target.value && actions.updateVacation(v.id, { start: e.target.value, end: v.end < e.target.value ? e.target.value : v.end })} />
+        </label>
+        <label className="field">
+          <span className="field__label">Hasta</span>
+          <input className="input" type="date" value={v.end} min={v.start} onChange={(e) => e.target.value && e.target.value >= v.start && actions.updateVacation(v.id, { end: e.target.value })} />
+        </label>
+      </div>
+      <Swatches label={`Color de ${v.name}`} value={v.color} onChange={(color) => actions.updateVacation(v.id, { color })} />
+      <div className="backup__actions">
+        {confirming ? (
+          <>
+            <button type="button" className="btn btn--secondary btn--danger" onClick={() => actions.deleteVacation(v.id)}>
+              Quitar estas vacaciones
+            </button>
+            <button type="button" className="btn btn--secondary" onClick={() => setConfirming(false)}>
+              Cancelar
+            </button>
+          </>
+        ) : (
+          <button type="button" className="text-btn" onClick={() => setConfirming(true)}>
+            Quitar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** Calendarios compartidos: solo en la web, con la sesión iniciada. */
 function GroupsSection({ state }: { state: State }) {

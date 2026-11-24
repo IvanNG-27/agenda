@@ -10,6 +10,10 @@ import { addDays, day, DOW_LONG, DOW_SHORT, isoWeek, monthName, startOfWeek, wee
 import { byDate, byDue, colorVar, subjectMap, upcomingExams } from '../lib/rules';
 import { eventColor, eventsOn } from '../lib/events';
 import { ScopePicker, scoped, useScope } from '../components/ScopePicker';
+import { dayMark, markProps } from '../lib/marks';
+import { moveToDay, useDayDrag } from '../lib/dayDrag';
+import { canEdit } from '../data/store';
+import { colorCss } from '../lib/rules';
 
 type Props = { state: State; today: string };
 
@@ -33,6 +37,12 @@ export function SemanaView({ state: all, today }: Props) {
   const tomorrow = addDays(today, 1);
 
   const shiftWeek = (n: number) => setSelected(addDays(monday, n * 7));
+  // Mantener pulsado algo del día y soltarlo sobre otro día de la tira lo cambia de día (y se va a ese día)
+  const drag = useDayDrag((item, d) => {
+    moveToDay(all, item, d);
+    setSelected(d);
+  });
+  const selMark = dayMark(selected, all);
 
   return (
     <main className="page">
@@ -64,13 +74,18 @@ export function SemanaView({ state: all, today }: Props) {
             ]),
           ].slice(0, 3);
           const isSel = d === selected;
+          const mark = dayMark(d, all);
+          const look = markProps(mark, all, `strip__day${isSel ? ' is-selected' : ''}${d === today ? ' is-today' : ''}`);
           return (
             <button
               key={d}
               type="button"
               role="tab"
+              data-day={d}
               aria-selected={isSel}
-              className={`strip__day${isSel ? ' is-selected' : ''}${d === today ? ' is-today' : ''}`}
+              aria-label={[`${DOW_LONG[weekday(d)]} ${day(d)}`, mark.holiday, mark.vacation?.name].filter(Boolean).join(', ')}
+              className={look.className}
+              style={look.style}
               onClick={() => setSelected(d)}
             >
               <span className="strip__dow">{DOW_SHORT[weekday(d)]}</span>
@@ -89,16 +104,26 @@ export function SemanaView({ state: all, today }: Props) {
         <SectionHeader>
           {DOW_LONG[weekday(selected)]} {day(selected)}
         </SectionHeader>
+        {selMark.holiday && (
+          <p className="day-tag" style={{ ['--c' as string]: colorCss(all.holidayColor) }}>
+            <span aria-hidden="true">🎉</span> Festivo · {selMark.holiday}
+          </p>
+        )}
+        {selMark.vacation && (
+          <p className="day-tag" style={{ ['--c' as string]: colorCss(selMark.vacation.color) }}>
+            <span aria-hidden="true">🏖️</span> {selMark.vacation.name}
+          </p>
+        )}
         {dayTasks.length || dayExams.length || dayEvents.length ? (
           <div className="timeline">
             {dayEvents.map((ev) => (
-              <div key={ev.id} className="timeline__row">
+              <div key={ev.id} className="timeline__row" {...drag({ kind: 'event', id: ev.id }, canEdit(ev))}>
                 <span className="node" style={{ borderColor: eventColor(ev) }} />
                 <EventItem event={ev} date={selected} today={today} />
               </div>
             ))}
             {dayExams.map((e) => (
-              <div key={e.id} className="timeline__row">
+              <div key={e.id} className="timeline__row" {...drag({ kind: 'exam', id: e.id }, canEdit(e))}>
                 <span className="node node--exam" />
                 <ExamLine exam={e} subject={subjects.get(e.subjectId)} today={today} />
               </div>
@@ -106,7 +131,7 @@ export function SemanaView({ state: all, today }: Props) {
             {dayTasks.map((t) => {
               const s = subjects.get(t.subjectId);
               return (
-                <div key={t.id} className="timeline__row">
+                <div key={t.id} className="timeline__row" {...drag({ kind: 'task', id: t.id }, canEdit(t))}>
                   <span className="node" style={{ borderColor: colorVar(s) }} />
                   <TaskItem task={t} subject={s} today={today} extra={t.dueDate === tomorrow ? 'para mañana' : undefined} />
                 </div>

@@ -59,6 +59,9 @@ export const initialState = (): State => ({
   groupDone: {},
   groupStudy: {},
   groupSkip: [],
+  vacations: [],
+  showHolidays: true,
+  holidayColor: 'subj-rojo',
 });
 
 /** Primer color de la rotación que aún no usa ninguna asignatura (o el siguiente en rotación si están todos). */

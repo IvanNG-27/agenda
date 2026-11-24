@@ -114,7 +114,7 @@ export function HoyView({ state, today, desktop }: Props) {
           <SectionHeader>Próximos eventos</SectionHeader>
           {events.length ? eventList(4) : <Empty>Sin eventos en las próximas dos semanas</Empty>}
         </section>
-        <MiniCalendar today={today} exams={state.exams} events={state.events} />
+        <MiniCalendar today={today} exams={state.exams} events={state.events} marks={state} />
       </aside>
     </>
   );

@@ -1,5 +1,5 @@
 // Copias de seguridad: exportar el estado a un .json e importarlo validando cada campo.
-import type { AgendaEvent, Exam, Note, NoteItem, State, Subject, Task, Author } from './types';
+import type { AgendaEvent, Exam, Note, NoteItem, State, Subject, Task, Author, Vacation } from './types';
 import { initialState, isSubjectColor } from './defaults';
 import { personalOnly } from './store';
 import { todayISO } from '../lib/dates';
@@ -84,10 +84,34 @@ export function parseBackup(text: string): State {
     groupDone: {},
     groupStudy: {},
     groupSkip: [],
+    vacations: cleanVacations(data.vacations),
+    showHolidays: typeof data.showHolidays === 'boolean' ? data.showHolidays : base.showHolidays,
+    holidayColor: cleanHolidayColor(data.holidayColor) ?? base.holidayColor,
   };
 }
 
 // Validación de cada elemento: se usa al importar copias y con los datos que llegan de Firebase.
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const MAX_VACATIONS = 30;
+
+/** Periodos de vacaciones válidos (fechas bien formadas, el final no antes que el principio y un color válido). */
+export function cleanVacations(v: unknown): Vacation[] {
+  return arr(v)
+    .flatMap((x) => {
+      const id = str(x.id, 60);
+      const name = str(x.name, 60);
+      const start = typeof x.start === 'string' && ISO_DAY.test(x.start) ? x.start : undefined;
+      const end = typeof x.end === 'string' && ISO_DAY.test(x.end) ? x.end : undefined;
+      const color = typeof x.color === 'string' && isSubjectColor(x.color.toLowerCase()) ? x.color.toLowerCase() : 'subj-cielo';
+      if (!id || !name || !start || !end || end < start) return [];
+      return [{ id, name, start, end, color }];
+    })
+    .slice(0, MAX_VACATIONS);
+}
+
+export const cleanHolidayColor = (c: unknown): string | undefined =>
+  typeof c === 'string' && isSubjectColor(c.toLowerCase()) ? c.toLowerCase() : undefined;
 
 export function cleanSubject(s: Record<string, unknown>): Subject | null {
   const id = str(s.id, 60);
