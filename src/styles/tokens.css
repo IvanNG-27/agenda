@@ -114,4 +114,6 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* Una palabra o un enlace que no cabe se parte en vez de salirse (y ensanchar la página, sobre todo en el móvil) */
+  overflow-wrap: break-word;
 }

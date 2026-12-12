@@ -36,8 +36,10 @@ export function SettingsView({ state, desktop }: Props) {
 
       <NotificationsSection />
 
-      <HalloweenSection />
-      <ChristmasSection />
+      <ThemeSection state={state} />
+
+      {state.theme === 'nocta' && <HalloweenSection />}
+      {state.theme === 'nocta' && <ChristmasSection />}
 
       <section>
         <SectionHeader>Tu nombre</SectionHeader>
@@ -106,6 +108,47 @@ function SubjectsSection({ state, group }: { state: State; group?: Group }) {
 
 const ROLE_LABEL = { owner: 'Administras', editor: 'Puedes editar', viewer: 'Solo lectura' } as const;
 const formatCode = (c: string) => `${c.slice(0, 5)}-${c.slice(5)}`;
+
+const THEMES: { id: State['theme']; name: string; text: string }[] = [
+  { id: 'nocta', name: 'Nocta', text: 'El de siempre, con las decoraciones de Halloween y Navidad en sus fechas.' },
+  { id: 'neon', name: 'Atardecer neón', text: 'Noche de Miami: rosa neón, palmeras, sol a rayas y letras de cartel.' },
+];
+
+/** Elegir el aspecto de Nocta. */
+function ThemeSection({ state }: { state: State }) {
+  return (
+    <section>
+      <SectionHeader>Tema</SectionHeader>
+      <div className="theme-pick" role="radiogroup" aria-label="Tema">
+        {THEMES.map((t) => {
+          const on = state.theme === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              className={`theme-card theme-card--${t.id}${on ? ' is-on' : ''}`}
+              onClick={() => actions.setTheme(t.id)}
+            >
+              <span className="theme-card__preview" aria-hidden="true">
+                <span className="theme-card__title">{t.id === 'neon' ? 'HOY' : 'Hoy'}</span>
+                <span className="theme-card__bar" />
+                <span className="theme-card__bar theme-card__bar--short" />
+                <span className="theme-card__btn" />
+              </span>
+              <span className="theme-card__name">
+                {t.name}
+                {on && <Icon name="check" size={14} />}
+              </span>
+              <span className="theme-card__text">{t.text}</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Festivos nacionales (y su color) y periodos de vacaciones. */
 function CalendarSection({ state }: { state: State }) {

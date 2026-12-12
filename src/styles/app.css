@@ -817,6 +817,9 @@ ul {
 .shell {
   display: flex;
   min-height: 100vh;
+  /* Nada puede ensanchar la página: si algo sobresale, se recorta en lugar de permitir desplazarla en horizontal
+     (al restaurar la ventana minimizada, el navegador podía dejarla desplazada y descuadrada) */
+  overflow-x: clip;
 }
 
 .sidebar {
@@ -1640,7 +1643,8 @@ label.field .field__label {
 
 @media (max-width: 1179px) {
   .columns {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): con 1fr a secas, un texto largo sin espacios (un enlace) ensanchaba la columna y la página */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
@@ -2876,4 +2880,105 @@ label.field .field__label {
 body.is-day-dragging,
 body.is-day-dragging * {
   cursor: grabbing !important;
+}
+
+/* ---------- Ajustes → Tema (1.11.1) ---------- */
+.theme-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-100);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.theme-card:hover {
+  transform: translateY(-1px);
+}
+.theme-card.is-on {
+  border-color: var(--accent);
+}
+.theme-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.theme-card__preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 86px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+/* Muestras fijas de cada tema (no dependen del tema que haya puesto) */
+.theme-card--nocta .theme-card__preview {
+  background: #0d0e12;
+}
+.theme-card--neon .theme-card__preview {
+  background: radial-gradient(120% 70% at 50% 120%, rgba(255, 120, 80, 0.55), transparent 70%), linear-gradient(#12071f, #2a0f3a);
+}
+.theme-card__title {
+  font: 700 20px/1 'Space Grotesk', system-ui, sans-serif;
+  color: #f2f3f7;
+}
+.theme-card--neon .theme-card__title {
+  font-family: 'Anton', 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 400;
+  transform: skewX(-8deg);
+  background: linear-gradient(180deg, #ffd35c, #ff9a3c 40%, #ff3d8b 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  align-self: flex-start;
+}
+.theme-card__bar {
+  height: 8px;
+  width: 80%;
+  border-radius: 4px;
+  background: #20232c;
+}
+.theme-card__bar--short {
+  width: 55%;
+}
+.theme-card--neon .theme-card__bar {
+  background: #2a1442;
+}
+.theme-card__btn {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #d4f35a;
+}
+.theme-card--neon .theme-card__btn {
+  background: linear-gradient(135deg, #ff9a3c, #ff3d8b);
+  box-shadow: 0 0 14px rgba(255, 61, 139, 0.6);
+}
+.theme-card__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--t-label);
+  font-size: 15px;
+}
+.theme-card__name .icon {
+  color: var(--accent);
+}
+.theme-card__text {
+  font: var(--t-caption);
+  color: var(--ink-muted);
 }

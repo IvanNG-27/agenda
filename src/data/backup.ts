@@ -1,5 +1,5 @@
 // Copias de seguridad: exportar el estado a un .json e importarlo validando cada campo.
-import type { AgendaEvent, Exam, Note, NoteItem, State, Subject, Task, Author, Vacation } from './types';
+import type { AgendaEvent, Exam, Note, NoteItem, State, Subject, Task, Author, Vacation, Theme } from './types';
 import { initialState, isSubjectColor } from './defaults';
 import { personalOnly } from './store';
 import { todayISO } from '../lib/dates';
@@ -87,6 +87,7 @@ export function parseBackup(text: string): State {
     vacations: cleanVacations(data.vacations),
     showHolidays: typeof data.showHolidays === 'boolean' ? data.showHolidays : base.showHolidays,
     holidayColor: cleanHolidayColor(data.holidayColor) ?? base.holidayColor,
+    theme: cleanTheme(data.theme) ?? base.theme,
   };
 }
 
@@ -109,6 +110,8 @@ export function cleanVacations(v: unknown): Vacation[] {
     })
     .slice(0, MAX_VACATIONS);
 }
+
+export const cleanTheme = (t: unknown): Theme | undefined => (t === 'nocta' || t === 'neon' ? t : undefined);
 
 export const cleanHolidayColor = (c: unknown): string | undefined =>
   typeof c === 'string' && isSubjectColor(c.toLowerCase()) ? c.toLowerCase() : undefined;

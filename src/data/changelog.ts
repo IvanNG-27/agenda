@@ -8,6 +8,13 @@ export type Release = { version: string; changes: string[] };
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.11.1',
+    changes: [
+      '🌴 Nuevo en Ajustes → Tema: además del de siempre, elige «Atardecer neón» (rosa neón, palmeras y letras de cartel).',
+      'Arreglado: en ventanas estrechas o al volver de minimizar, la pantalla podía quedarse desplazada de lado y descuadrada (sobre todo con enlaces largos en las tareas).',
+    ],
+  },
+  {
     version: '1.11.0',
     changes: [
       '🏖️ Apunta tus vacaciones (Ajustes → Calendario) y esos días saldrán teñidos y subrayados del color que elijas.',

@@ -182,7 +182,8 @@ service cloud.firestore {
     }
 
     function validProfile(d) {
-      return d.keys().hasOnly(['userName', 'studyLog', 'vacations', 'showHolidays', 'holidayColor'])
+      return d.keys().hasOnly(['userName', 'studyLog', 'vacations', 'showHolidays', 'holidayColor', 'theme'])
+        && (!('theme' in d) || d.theme in ['nocta', 'neon'])
         && (!('userName' in d) || (d.userName is string && d.userName.size() <= 40))
         && (!('studyLog' in d) || dayList(d.studyLog))
         // Vacaciones: como mucho 30 periodos (cada uno se valida al leerlo)

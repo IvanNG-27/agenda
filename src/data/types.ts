@@ -114,7 +114,11 @@ export type State = {
   showHolidays: boolean;
   /** Color de los festivos (de la paleta o #rrggbb) */
   holidayColor: string;
+  /** Tema elegido en Ajustes: el de siempre o Atardecer neón */
+  theme: Theme;
 };
+
+export type Theme = 'nocta' | 'neon';
 
 /** owner: quien lo creó (administra) · editor: puede añadir y cambiar · viewer: solo ve */
 export type GroupRole = 'owner' | 'editor' | 'viewer';

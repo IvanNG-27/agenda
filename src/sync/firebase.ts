@@ -1,7 +1,7 @@
 // Sincronización con Firebase: inicio de sesión con Google y datos en Firestore.
 //
 // Estructura en Firestore (una colección por usuario, solo él puede leerla; ver firestore.rules):
-//   users/{uid}                 → { userName, studyLog, vacations, showHolidays, holidayColor }
+//   users/{uid}                 → { userName, studyLog, vacations, showHolidays, holidayColor, theme }
 //   users/{uid}/subjects/{id}   → Subject + order
 //   users/{uid}/tasks/{id}      → Task
 //   users/{uid}/exams/{id}      → Exam
@@ -84,7 +84,7 @@ import {
   visible,
 } from '../data/store';
 import { upcomingReminders } from '../lib/reminders';
-import { cleanDays, cleanEvent, cleanExam, cleanHolidayColor, cleanNote, cleanSubject, cleanTask, cleanVacations } from '../data/backup';
+import { cleanDays, cleanEvent, cleanExam, cleanHolidayColor, cleanNote, cleanSubject, cleanTask, cleanTheme, cleanVacations } from '../data/backup';
 import type { Activity, Author, Change, GroupMember, GroupRole, State } from '../data/types';
 import { isSubjectColor } from '../data/defaults';
 import { appCheckSiteKey, firebaseConfig, useEmulator, vapidKey } from './config';
@@ -342,7 +342,7 @@ async function merge(uid: string, all: State) {
   local.subjects.forEach((s, order) => {
     if (!remoteSubjects.has(s.id)) writes.push([doc(base, 'subjects', s.id), { ...s, order }]);
   });
-  const prefs = { vacations: local.vacations, showHolidays: local.showHolidays, holidayColor: local.holidayColor };
+  const prefs = { vacations: local.vacations, showHolidays: local.showHolidays, holidayColor: local.holidayColor, theme: local.theme };
   if (!profile.exists()) writes.push([base, { userName: local.userName, studyLog: local.studyLog, ...prefs }]);
   else if (!Array.isArray(profile.data()?.vacations) && local.vacations.length) writes.push([base, prefs]); // primera vez con vacaciones
   if (profile.exists() && local.studyLog.length) {
@@ -410,6 +410,8 @@ function listen(u: User) {
         if (!snap.metadata.hasPendingWrites && typeof data?.showHolidays === 'boolean') applyRemote({ showHolidays: data.showHolidays });
         const hc = cleanHolidayColor(data?.holidayColor);
         if (!snap.metadata.hasPendingWrites && hc) applyRemote({ holidayColor: hc });
+        const th = cleanTheme(data?.theme);
+        if (!snap.metadata.hasPendingWrites && th) applyRemote({ theme: th });
         updateStatus();
       },
       onError,
@@ -956,7 +958,7 @@ function makeRemote(base: DocumentReference): Remote {
       ops.push((b) =>
         b.set(
           base,
-          { userName: next.userName, studyLog: next.studyLog, vacations: next.vacations, showHolidays: next.showHolidays, holidayColor: next.holidayColor },
+          { userName: next.userName, studyLog: next.studyLog, vacations: next.vacations, showHolidays: next.showHolidays, holidayColor: next.holidayColor, theme: next.theme },
           { merge: true },
         ),
       );

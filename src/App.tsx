@@ -25,11 +25,13 @@ export default function App() {
   const state = visible(all);
   const today = useToday();
   // Semana de Halloween (26 oct – 1 nov): Nocta se disfraza; el 2 de noviembre vuelve a ser la de siempre
-  const halloween = useHalloween(today) === 'on';
+  // Tema Atardecer neón (Ajustes → Tema): manda sobre las decoraciones de temporada, que van con el tema Nocta
+  const neon = all.theme === 'neon';
+  const halloween = useHalloween(today) === 'on' && !neon;
   // Navidad (1 dic – 8 ene): nieve, luces, trineo y cascanueces; el 9 de enero vuelve a ser la de siempre
-  const christmas = useChristmas(today) === 'on';
+  const christmas = useChristmas(today) === 'on' && !neon;
   // Semana del lanzamiento de GTA VI (19–26 nov 2026, solo ese año): sorpresa, sin aviso ni novedades
-  const launch = isLaunchWeek(today);
+  const launch = neon || isLaunchWeek(today);
   useSeasonTheme(halloween ? 'halloween' : christmas ? 'navidad' : launch ? 'gta' : null);
   const route = useRoute();
   const desktop = useMediaQuery('(min-width: 900px)');
