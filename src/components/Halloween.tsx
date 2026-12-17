@@ -4,22 +4,22 @@ import { useEffect } from 'react';
 import '@fontsource/creepster/latin-400.css'; // el archivo de la fuente solo se descarga si se usa
 import '../styles/halloween.css';
 
-const BAR_COLOR = { halloween: '#0c0710', navidad: '#06140f', gta: '#12071f' } as const;
+const BAR_COLOR: Record<string, string> = { halloween: '#0c0710', navidad: '#06140f', gta: '#12071f' };
 
-/** Pone o quita el tema de la temporada en <html> (y el color de la barra del navegador en el móvil). */
-export function useSeasonTheme(season: keyof typeof BAR_COLOR | null) {
+/** Pone o quita el tema (de temporada o elegido) en <html>, y el color de la barra del navegador en el móvil. */
+export function useSeasonTheme(season: string | null, bar?: string) {
   useEffect(() => {
     if (!season) return;
     const root = document.documentElement;
     const meta = document.querySelector('meta[name="theme-color"]');
     const prev = meta?.getAttribute('content');
     root.dataset.season = season;
-    meta?.setAttribute('content', BAR_COLOR[season]);
+    meta?.setAttribute('content', bar ?? BAR_COLOR[season] ?? '#0d0e12');
     return () => {
       delete root.dataset.season;
       if (prev) meta?.setAttribute('content', prev);
     };
-  }, [season]);
+  }, [season, bar]);
 }
 
 /** Telaraña en la esquina superior derecha, generada: radios desde la esquina e hilos que cuelgan entre ellos. */

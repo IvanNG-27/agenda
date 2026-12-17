@@ -114,11 +114,14 @@ export type State = {
   showHolidays: boolean;
   /** Color de los festivos (de la paleta o #rrggbb) */
   holidayColor: string;
-  /** Tema elegido en Ajustes: el de siempre o Atardecer neón */
+  /** Tema elegido en Ajustes (ver src/themes/registry.ts) */
   theme: Theme;
+  /** Equipos favoritos para los temas de fútbol y baloncesto (id de src/themes/teams.ts; vacío = ninguno) */
+  teamFootball: string;
+  teamBasket: string;
 };
 
-export type Theme = 'nocta' | 'neon';
+export type Theme = 'nocta' | 'neon' | 'sakura' | 'futbol' | 'basket' | 'anime' | 'motos' | 'magia' | 'galaxia' | 'reinos';
 
 /** owner: quien lo creó (administra) · editor: puede añadir y cambiar · viewer: solo ve */
 export type GroupRole = 'owner' | 'editor' | 'viewer';

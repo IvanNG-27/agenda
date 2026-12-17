@@ -9,6 +9,9 @@ import { Icon } from '../components/Icons';
 import { PageHeader } from '../components/PageHeader';
 import { href } from '../ui';
 import { Swatches } from '../components/ColorPicker';
+import { THEMES, themeInfo } from '../themes/registry';
+import { BASKET, FOOTBALL, teamOf } from '../themes/teams';
+import { TeamBadge } from '../components/ThemeDecor';
 import { colorCss } from '../lib/rules';
 import { deleteAccount, groups as groupApi, signIn, signOut, useSync, type SyncStatus } from '../sync';
 import { isDesktopApp } from '../sync/config';
@@ -109,11 +112,6 @@ function SubjectsSection({ state, group }: { state: State; group?: Group }) {
 const ROLE_LABEL = { owner: 'Administras', editor: 'Puedes editar', viewer: 'Solo lectura' } as const;
 const formatCode = (c: string) => `${c.slice(0, 5)}-${c.slice(5)}`;
 
-const THEMES: { id: State['theme']; name: string; text: string }[] = [
-  { id: 'nocta', name: 'Nocta', text: 'El de siempre, con las decoraciones de Halloween y Navidad en sus fechas.' },
-  { id: 'neon', name: 'Atardecer neón', text: 'Noche de Miami: rosa neón, palmeras, sol a rayas y letras de cartel.' },
-];
-
 /** Elegir el aspecto de Nocta. */
 function ThemeSection({ state }: { state: State }) {
   return (
@@ -122,6 +120,7 @@ function ThemeSection({ state }: { state: State }) {
       <div className="theme-pick" role="radiogroup" aria-label="Tema">
         {THEMES.map((t) => {
           const on = state.theme === t.id;
+          const p = t.preview;
           return (
             <button
               key={t.id}
@@ -131,11 +130,13 @@ function ThemeSection({ state }: { state: State }) {
               className={`theme-card theme-card--${t.id}${on ? ' is-on' : ''}`}
               onClick={() => actions.setTheme(t.id)}
             >
-              <span className="theme-card__preview" aria-hidden="true">
-                <span className="theme-card__title">{t.id === 'neon' ? 'HOY' : 'Hoy'}</span>
-                <span className="theme-card__bar" />
-                <span className="theme-card__bar theme-card__bar--short" />
-                <span className="theme-card__btn" />
+              <span className="theme-card__preview" aria-hidden="true" style={{ background: p.bg }}>
+                <span className="theme-card__title" style={{ fontFamily: p.titleFont, color: p.titleColor }}>
+                  {p.sample}
+                </span>
+                <span className="theme-card__bar" style={{ background: p.bar }} />
+                <span className="theme-card__bar theme-card__bar--short" style={{ background: p.bar }} />
+                <span className="theme-card__btn" style={{ background: p.btn }} />
               </span>
               <span className="theme-card__name">
                 {t.name}
@@ -146,7 +147,35 @@ function ThemeSection({ state }: { state: State }) {
           );
         })}
       </div>
+      {themeInfo(state.theme).sport && <TeamPicker sport={themeInfo(state.theme).sport!} value={themeInfo(state.theme).sport === 'futbol' ? state.teamFootball : state.teamBasket} />}
     </section>
+  );
+}
+
+/** Equipo favorito para los temas de deporte: escudo propio con sus colores (no el oficial). */
+function TeamPicker({ sport, value }: { sport: 'futbol' | 'basket'; value: string }) {
+  const list = sport === 'futbol' ? FOOTBALL : BASKET;
+  const team = teamOf(sport, value);
+  return (
+    <div className="team-pick">
+      {team ? <TeamBadge team={team} size={44} /> : <span className="team-pick__empty" aria-hidden="true">{sport === 'futbol' ? '⚽' : '🏀'}</span>}
+      <label className="field team-pick__field">
+        <span className="field__label">Tu equipo</span>
+        <select className="input" value={value} onChange={(e) => actions.setTeam(sport, e.target.value)}>
+          <option value="">Sin equipo</option>
+          {(['España', 'Europa'] as const).map((g) => (
+            <optgroup key={g} label={g === 'España' ? 'Equipos españoles' : 'Equipos europeos'}>
+              {list.filter((x) => x.group === g).map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <p className="backup__text team-pick__note">Sale arriba, con sus colores. Es un escudo de Nocta con las siglas del club, no el oficial.</p>
+    </div>
   );
 }
 

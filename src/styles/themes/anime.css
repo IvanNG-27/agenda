@@ -1,0 +1,130 @@
+/* Anime: viñetas de manga. Papel claro, tinta negra, tramas y botones de cómic con sombra dura. */
+:root[data-season='anime'] {
+  color-scheme: light;
+  --bg-000: #fffaf0;
+  --bg-100: #ffffff;
+  --bg-200: #f1eadc;
+  --line: #141414;
+  --ink: #141414;
+  --ink-muted: #55545f;
+  --accent: #ff3b6b;
+  --accent-ink: #ffffff;
+  --exam: #ff7a1a;
+  --hot-track: rgba(0, 0, 0, 0.15);
+  --scrim: rgba(20, 20, 20, 0.55);
+  --an-ink: #141414;
+  --font-an: 'Bangers', 'Impact', sans-serif;
+  background: radial-gradient(circle at 1px 1px, rgba(20, 20, 20, 0.09) 1px, transparent 1.6px) 0 0 / 8px 8px, #fffaf0;
+}
+:root[data-season='anime'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-an);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+/* Título como una onomatopeya de cómic */
+:root[data-season='anime'] .display {
+  color: #ffd400;
+  -webkit-text-stroke: 2px var(--an-ink);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--an-ink);
+  font-size: 2.7rem;
+  transform: rotate(-2deg);
+  display: inline-block;
+}
+:root[data-season='anime'] .logo {
+  color: var(--an-ink);
+}
+:root[data-season='anime'] .logo::after {
+  content: ' ✨';
+}
+/* Cabeceras como cartelas de narrador */
+:root[data-season='anime'] .section {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--an-ink);
+  background: var(--an-ink);
+  color: #fff;
+  font-family: var(--font-an);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  transform: skewX(-6deg);
+}
+:root[data-season='anime'] .sidebar .section {
+  display: block;
+}
+/* Viñetas: borde de tinta y sombra dura */
+:root[data-season='anime'] :is(.task, .exam, .note-card, .backup, .subject-edit, .group-card, .theme-card, .act-comment__box, .cal__cell, .strip__day, .tile, .kcol, .search) {
+  border: 2px solid var(--an-ink);
+  box-shadow: 3px 3px 0 var(--an-ink);
+}
+:root[data-season='anime'] .cal__cell.is-other {
+  box-shadow: none;
+  border-style: dashed;
+}
+/* Botones de cómic: se hunden al pulsarlos */
+:root[data-season='anime'] :is(.btn, .fab, .chip, .segmented, .icon-btn, .add-dashed) {
+  border: 2px solid var(--an-ink);
+  box-shadow: 3px 3px 0 var(--an-ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+:root[data-season='anime'] :is(.btn, .fab, .chip, .icon-btn):active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--an-ink);
+}
+:root[data-season='anime'] .btn:not(.btn--secondary),
+:root[data-season='anime'] .fab {
+  font-family: var(--font-an);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+}
+:root[data-season='anime'] .exam--hot {
+  background: #ff7a1a;
+  color: #141414;
+}
+:root[data-season='anime'] .tabbar,
+:root[data-season='anime'] .sidebar {
+  background: #fffaf0;
+  border-color: var(--an-ink);
+}
+:root[data-season='anime'] .empty::before {
+  content: '✨';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+/* Bocadillo de diálogo */
+:root[data-season='anime'] .th-toast {
+  background: #fff;
+  color: var(--an-ink);
+  border: 3px solid var(--an-ink);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--an-ink);
+  font-family: var(--font-an);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+/* Líneas de velocidad desde una esquina y una onomatopeya de fondo */
+.an-speed {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(from 0deg at 100% 0%, rgba(20, 20, 20, 0.05) 0deg 1.2deg, transparent 1.2deg 6deg);
+  mask: radial-gradient(circle at 100% 0%, transparent 18%, #000 60%);
+}
+.an-sfx {
+  position: absolute;
+  right: 6%;
+  bottom: 10%;
+  font: 900 64px/1 'Bangers', sans-serif;
+  letter-spacing: 0.1em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(20, 20, 20, 0.12);
+  transform: rotate(-12deg);
+}
+@media (max-width: 899px) {
+  .an-sfx {
+    font-size: 40px;
+    bottom: calc(var(--tabbar-h) + 30px);
+  }
+}

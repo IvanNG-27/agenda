@@ -2982,3 +2982,30 @@ body.is-day-dragging * {
   font: var(--t-caption);
   color: var(--ink-muted);
 }
+
+/* ---------- Más temas y equipo favorito (1.11.2) ---------- */
+.theme-card__preview {
+  background-size: cover;
+}
+.team-pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-100);
+}
+.team-pick__empty {
+  font-size: 32px;
+  width: 44px;
+  text-align: center;
+}
+.team-pick__field {
+  min-width: 0;
+}
+.team-pick__note {
+  grid-column: 1 / -1;
+  margin: 0;
+}

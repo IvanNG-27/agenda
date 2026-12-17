@@ -1,0 +1,93 @@
+/* Baloncesto: parqué, líneas de pista y letras de camiseta. */
+:root[data-season='basket'] {
+  --bg-000: #170d06;
+  --bg-100: #22140a;
+  --bg-200: #2e1b0e;
+  --line: #4a2f19;
+  --ink: #fbf2e8;
+  --ink-muted: #d3b394;
+  --accent: #ff7a1a;
+  --accent-ink: #1f0d00;
+  --exam: #ffb347;
+  --scrim: rgba(12, 6, 2, 0.8);
+  --font-bk: 'Graduate', 'Georgia', serif;
+  background: radial-gradient(80% 50% at 50% -10%, rgba(255, 220, 170, 0.14), transparent 70%),
+    repeating-linear-gradient(90deg, #26160a 0 46px, #2c190b 46px 92px, #23140a 92px 140px) fixed;
+}
+:root[data-season='basket'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-bk);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-season='basket'] .display {
+  color: #ff8a2a;
+  -webkit-text-stroke: 1px #2a1203;
+  text-shadow: 3px 3px 0 #fbf2e8;
+}
+:root[data-season='basket'] .logo::after {
+  content: ' 🏀';
+}
+:root[data-season='basket'] .section {
+  font-family: var(--font-bk);
+  color: #ffb347;
+  letter-spacing: 0.1em;
+}
+:root[data-season='basket'] .btn:not(.btn--secondary),
+:root[data-season='basket'] .fab {
+  font-family: var(--font-bk);
+  box-shadow: 0 0 0 2px #1f0d00 inset, 0 0 0 4px #ff7a1a;
+}
+:root[data-season='basket'] .empty::before {
+  content: '🏀';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+:root[data-season='basket'] .th-toast {
+  background: #1f0d00;
+  border: 2px solid #ff7a1a;
+  color: #fbf2e8;
+  font-family: var(--font-bk);
+  font-weight: 400;
+}
+
+.bk-lines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 45vh;
+}
+/* Balón que cruza botando */
+.bk-ball {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  animation: bk-cross 24s linear infinite, bk-bounce 0.7s ease-in infinite alternate;
+  animation-delay: 4s, 0s;
+  transform: translateX(-60px);
+}
+@keyframes bk-cross {
+  0% {
+    left: -60px;
+  }
+  40%,
+  100% {
+    left: 110vw;
+  }
+}
+@keyframes bk-bounce {
+  from {
+    transform: translateY(-60px) rotate(0deg);
+  }
+  to {
+    transform: translateY(0) rotate(90deg);
+  }
+}
+@media (max-width: 899px) {
+  .bk-ball {
+    bottom: calc(var(--tabbar-h) + 4px);
+  }
+}

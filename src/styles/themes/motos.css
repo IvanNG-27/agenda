@@ -1,0 +1,112 @@
+/* Motociclismo: asfalto, pianos rojos y blancos, bandera a cuadros y letras de carreras. */
+:root[data-season='motos'] {
+  --bg-000: #0f1013;
+  --bg-100: #17181c;
+  --bg-200: #212328;
+  --line: #34363d;
+  --ink: #f4f4f6;
+  --ink-muted: #a3a6b0;
+  --accent: #e10600;
+  --accent-ink: #ffffff;
+  --exam: #ffb300;
+  --scrim: rgba(5, 5, 7, 0.8);
+  --font-mo: 'Racing Sans One', 'Arial Black', sans-serif;
+  background: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1.4px) 0 0 / 5px 5px, linear-gradient(#141518, #0d0e10) fixed;
+}
+:root[data-season='motos'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-mo);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+:root[data-season='motos'] .display {
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: -6px 0 0 rgba(225, 6, 0, 0.55);
+}
+:root[data-season='motos'] .logo::after {
+  content: ' 🏍️';
+}
+/* Cabeceras como la torre de tiempos */
+:root[data-season='motos'] .section {
+  padding-left: 8px;
+  border-left: 4px solid #e10600;
+  color: #f4f4f6;
+  font-style: italic;
+}
+:root[data-season='motos'] .btn:not(.btn--secondary),
+:root[data-season='motos'] .fab {
+  font-family: var(--font-mo);
+  font-style: italic;
+  transform: skewX(-8deg);
+}
+:root[data-season='motos'] .task {
+  border-left: 3px solid transparent;
+  border-image: repeating-linear-gradient(180deg, #e10600 0 8px, #fff 8px 16px) 3;
+}
+:root[data-season='motos'] .empty::before {
+  content: '🏁';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+:root[data-season='motos'] .th-toast {
+  background: #0f1013;
+  border: 0;
+  border-left: 8px solid transparent;
+  border-image: repeating-linear-gradient(180deg, #fff 0 6px, #111 6px 12px) 8;
+  font-family: var(--font-mo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 19px;
+}
+
+/* Piano (bordillo) a lo largo de arriba */
+.mo-kerb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #e10600 0 26px, #f4f4f6 26px 52px);
+  opacity: 0.85;
+}
+/* Bandera a cuadros en una esquina */
+.mo-flag {
+  position: absolute;
+  right: -30px;
+  bottom: -30px;
+  width: 260px;
+  height: 260px;
+  background: conic-gradient(rgba(255, 255, 255, 0.09) 25%, transparent 0 50%, rgba(255, 255, 255, 0.09) 0 75%, transparent 0) 0 0 / 40px 40px;
+  transform: rotate(-12deg);
+  mask: radial-gradient(circle at 70% 70%, #000 35%, transparent 72%);
+}
+/* Moto que pasa tumbada de vez en cuando */
+.mo-bike {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  transform: translateX(-140px) rotate(-14deg);
+  animation: mo-pass 20s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  animation-delay: 3s;
+}
+@keyframes mo-pass {
+  0% {
+    transform: translateX(-140px) rotate(-14deg);
+  }
+  18%,
+  100% {
+    transform: translateX(110vw) rotate(-14deg);
+  }
+}
+@media (max-width: 899px) {
+  .mo-bike {
+    bottom: calc(var(--tabbar-h) + 10px);
+  }
+  .mo-flag {
+    bottom: var(--tabbar-h);
+    width: 160px;
+    height: 160px;
+  }
+}

@@ -26,6 +26,8 @@ function load(): State {
           showHolidays: parsed.showHolidays ?? true,
           holidayColor: parsed.holidayColor ?? 'subj-rojo',
           theme: parsed.theme ?? 'nocta',
+          teamFootball: parsed.teamFootball ?? '',
+          teamBasket: parsed.teamBasket ?? '',
         };
       }
     }
@@ -103,7 +105,7 @@ export type Remote = {
   putSubject(s: Subject, order: number): void;
   removeSubject(s: Subject): void;
   /** Datos personales sueltos (nombre, vacaciones, festivos) */
-  putProfile(p: Partial<Pick<State, 'userName' | 'vacations' | 'showHolidays' | 'holidayColor' | 'theme'>>): void;
+  putProfile(p: Partial<Pick<State, 'userName' | 'vacations' | 'showHolidays' | 'holidayColor' | 'theme' | 'teamFootball' | 'teamBasket'>>): void;
   putStudyLog(days: string[]): void;
   /** Marca (fecha) o desmarca (null) como terminada para esta persona una tarea de grupo */
   putGroupDone(group: string, task: string, doneAt: string | null): void;
@@ -126,7 +128,7 @@ export const setRemote = (r: Remote | null) => {
 
 /** Aplica datos personales que llegan de la nube sin volver a enviarlos. Lo de los grupos se conserva. */
 export function applyRemote(
-  patch: Partial<Pick<State, 'userName' | 'studyLog' | 'vacations' | 'showHolidays' | 'holidayColor' | 'theme' | ListKey>>,
+  patch: Partial<Pick<State, 'userName' | 'studyLog' | 'vacations' | 'showHolidays' | 'holidayColor' | 'theme' | 'teamFootball' | 'teamBasket' | ListKey>>,
 ) {
   const next = { ...state, ...patch } as State;
   for (const key of LISTS) {
@@ -443,6 +445,11 @@ export const actions = {
   setTheme(theme: State['theme']) {
     set({ ...state, theme });
     remote?.putProfile({ theme });
+  },
+  setTeam(sport: 'futbol' | 'basket', id: string) {
+    const patch = sport === 'futbol' ? { teamFootball: id } : { teamBasket: id };
+    set({ ...state, ...patch });
+    remote?.putProfile(patch);
   },
   setUserName(userName: string) {
     set({ ...state, userName });

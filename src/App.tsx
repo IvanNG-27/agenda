@@ -7,6 +7,8 @@ import { UpdateNotice } from './components/UpdateNotice';
 import { HalloweenDecor, useSeasonTheme } from './components/Halloween';
 import { isLaunchWeek, useChristmas, useHalloween } from './lib/season';
 import { LaunchDecor } from './components/Launch';
+import { ThemeDecor } from './components/ThemeDecor';
+import { themeInfo } from './themes/registry';
 import { ChristmasDecor } from './components/Christmas';
 import { HoyView } from './views/HoyView';
 import { SemanaView } from './views/SemanaView';
@@ -25,14 +27,16 @@ export default function App() {
   const state = visible(all);
   const today = useToday();
   // Semana de Halloween (26 oct – 1 nov): Nocta se disfraza; el 2 de noviembre vuelve a ser la de siempre
-  // Tema Atardecer neón (Ajustes → Tema): manda sobre las decoraciones de temporada, que van con el tema Nocta
+  // Tema elegido en Ajustes → Tema: manda sobre las decoraciones de temporada, que van con el tema Nocta
   const neon = all.theme === 'neon';
-  const halloween = useHalloween(today) === 'on' && !neon;
+  const custom = all.theme !== 'nocta';
+  const picked = custom && !neon ? themeInfo(all.theme) : undefined;
+  const halloween = useHalloween(today) === 'on' && !custom;
   // Navidad (1 dic – 8 ene): nieve, luces, trineo y cascanueces; el 9 de enero vuelve a ser la de siempre
-  const christmas = useChristmas(today) === 'on' && !neon;
+  const christmas = useChristmas(today) === 'on' && !custom;
   // Semana del lanzamiento de GTA VI (19–26 nov 2026, solo ese año): sorpresa, sin aviso ni novedades
-  const launch = neon || isLaunchWeek(today);
-  useSeasonTheme(halloween ? 'halloween' : christmas ? 'navidad' : launch ? 'gta' : null);
+  const launch = neon || (!custom && isLaunchWeek(today));
+  useSeasonTheme(halloween ? 'halloween' : christmas ? 'navidad' : launch ? 'gta' : picked ? picked.season : null, picked?.bar);
   const route = useRoute();
   const desktop = useMediaQuery('(min-width: 900px)');
   const [editor, setEditor] = useState<EditorRequest | null>(null);
@@ -125,6 +129,7 @@ export default function App() {
       {halloween && <HalloweenDecor />}
       {christmas && <ChristmasDecor />}
       {launch && <LaunchDecor tasks={all.tasks} today={today} />}
+      {picked && <ThemeDecor theme={picked.id} tasks={all.tasks} teamFootball={all.teamFootball} teamBasket={all.teamBasket} />}
       {news.length > 0 && !editor && (
         <WhatsNew title="Nocta se ha actualizado" releases={news} onClose={closeNews} />
       )}

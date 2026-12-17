@@ -182,8 +182,10 @@ service cloud.firestore {
     }
 
     function validProfile(d) {
-      return d.keys().hasOnly(['userName', 'studyLog', 'vacations', 'showHolidays', 'holidayColor', 'theme'])
-        && (!('theme' in d) || d.theme in ['nocta', 'neon'])
+      return d.keys().hasOnly(['userName', 'studyLog', 'vacations', 'showHolidays', 'holidayColor', 'theme', 'teamFootball', 'teamBasket'])
+        && (!('theme' in d) || d.theme in ['nocta', 'neon', 'sakura', 'futbol', 'basket', 'anime', 'motos', 'magia', 'galaxia', 'reinos'])
+        && (!('teamFootball' in d) || (d.teamFootball is string && d.teamFootball.matches('^[a-z0-9-]{0,40}$')))
+        && (!('teamBasket' in d) || (d.teamBasket is string && d.teamBasket.matches('^[a-z0-9-]{0,40}$')))
         && (!('userName' in d) || (d.userName is string && d.userName.size() <= 40))
         && (!('studyLog' in d) || dayList(d.studyLog))
         // Vacaciones: como mucho 30 periodos (cada uno se valida al leerlo)

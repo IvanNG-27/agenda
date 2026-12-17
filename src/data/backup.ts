@@ -88,6 +88,8 @@ export function parseBackup(text: string): State {
     showHolidays: typeof data.showHolidays === 'boolean' ? data.showHolidays : base.showHolidays,
     holidayColor: cleanHolidayColor(data.holidayColor) ?? base.holidayColor,
     theme: cleanTheme(data.theme) ?? base.theme,
+    teamFootball: cleanTeam(data.teamFootball) ?? '',
+    teamBasket: cleanTeam(data.teamBasket) ?? '',
   };
 }
 
@@ -111,7 +113,9 @@ export function cleanVacations(v: unknown): Vacation[] {
     .slice(0, MAX_VACATIONS);
 }
 
-export const cleanTheme = (t: unknown): Theme | undefined => (t === 'nocta' || t === 'neon' ? t : undefined);
+const THEME_IDS: Theme[] = ['nocta', 'neon', 'sakura', 'futbol', 'basket', 'anime', 'motos', 'magia', 'galaxia', 'reinos'];
+export const cleanTheme = (t: unknown): Theme | undefined => (THEME_IDS.includes(t as Theme) ? (t as Theme) : undefined);
+export const cleanTeam = (t: unknown): string | undefined => (typeof t === 'string' && /^[a-z0-9-]{0,40}$/.test(t) ? t : undefined);
 
 export const cleanHolidayColor = (c: unknown): string | undefined =>
   typeof c === 'string' && isSubjectColor(c.toLowerCase()) ? c.toLowerCase() : undefined;

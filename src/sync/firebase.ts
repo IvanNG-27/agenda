@@ -84,7 +84,7 @@ import {
   visible,
 } from '../data/store';
 import { upcomingReminders } from '../lib/reminders';
-import { cleanDays, cleanEvent, cleanExam, cleanHolidayColor, cleanNote, cleanSubject, cleanTask, cleanTheme, cleanVacations } from '../data/backup';
+import { cleanDays, cleanEvent, cleanExam, cleanHolidayColor, cleanNote, cleanSubject, cleanTask, cleanTeam, cleanTheme, cleanVacations } from '../data/backup';
 import type { Activity, Author, Change, GroupMember, GroupRole, State } from '../data/types';
 import { isSubjectColor } from '../data/defaults';
 import { appCheckSiteKey, firebaseConfig, useEmulator, vapidKey } from './config';
@@ -342,7 +342,14 @@ async function merge(uid: string, all: State) {
   local.subjects.forEach((s, order) => {
     if (!remoteSubjects.has(s.id)) writes.push([doc(base, 'subjects', s.id), { ...s, order }]);
   });
-  const prefs = { vacations: local.vacations, showHolidays: local.showHolidays, holidayColor: local.holidayColor, theme: local.theme };
+  const prefs = {
+    vacations: local.vacations,
+    showHolidays: local.showHolidays,
+    holidayColor: local.holidayColor,
+    theme: local.theme,
+    teamFootball: local.teamFootball,
+    teamBasket: local.teamBasket,
+  };
   if (!profile.exists()) writes.push([base, { userName: local.userName, studyLog: local.studyLog, ...prefs }]);
   else if (!Array.isArray(profile.data()?.vacations) && local.vacations.length) writes.push([base, prefs]); // primera vez con vacaciones
   if (profile.exists() && local.studyLog.length) {
@@ -412,6 +419,10 @@ function listen(u: User) {
         if (!snap.metadata.hasPendingWrites && hc) applyRemote({ holidayColor: hc });
         const th = cleanTheme(data?.theme);
         if (!snap.metadata.hasPendingWrites && th) applyRemote({ theme: th });
+        const tf = cleanTeam(data?.teamFootball);
+        if (!snap.metadata.hasPendingWrites && tf !== undefined) applyRemote({ teamFootball: tf });
+        const tb = cleanTeam(data?.teamBasket);
+        if (!snap.metadata.hasPendingWrites && tb !== undefined) applyRemote({ teamBasket: tb });
         updateStatus();
       },
       onError,
@@ -958,7 +969,7 @@ function makeRemote(base: DocumentReference): Remote {
       ops.push((b) =>
         b.set(
           base,
-          { userName: next.userName, studyLog: next.studyLog, vacations: next.vacations, showHolidays: next.showHolidays, holidayColor: next.holidayColor, theme: next.theme },
+          { userName: next.userName, studyLog: next.studyLog, vacations: next.vacations, showHolidays: next.showHolidays, holidayColor: next.holidayColor, theme: next.theme, teamFootball: next.teamFootball, teamBasket: next.teamBasket },
           { merge: true },
         ),
       );

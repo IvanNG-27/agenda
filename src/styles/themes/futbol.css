@@ -1,0 +1,103 @@
+/* Fútbol: césped de noche bajo los focos, cal y marcador. */
+:root[data-season='futbol'] {
+  --bg-000: #07180e;
+  --bg-100: #0d2416;
+  --bg-200: #14321f;
+  --line: #24492f;
+  --ink: #f3f8f2;
+  --ink-muted: #9fc0a8;
+  --accent: #ffffff;
+  --accent-ink: #0b2014;
+  --exam: #ffd23f;
+  --scrim: rgba(3, 12, 6, 0.8);
+  --font-fb: 'Bebas Neue', 'Oswald', sans-serif;
+  background: radial-gradient(90% 50% at 50% -10%, rgba(255, 255, 255, 0.12), transparent 70%),
+    repeating-linear-gradient(90deg, #0b2215 0 7vw, #0e2a1a 7vw 14vw) fixed;
+}
+:root[data-season='futbol'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-fb);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:root[data-season='futbol'] .display {
+  color: #fff;
+  font-size: 2.6rem;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-season='futbol'] .logo::after {
+  content: ' ⚽';
+}
+/* Cabeceras como el rótulo del marcador */
+:root[data-season='futbol'] .section {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: #0a1a10;
+  color: #ffd23f;
+  font-family: var(--font-fb);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+}
+:root[data-season='futbol'] .sidebar .section {
+  display: block;
+}
+:root[data-season='futbol'] .btn:not(.btn--secondary),
+:root[data-season='futbol'] .fab {
+  font-family: var(--font-fb);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+}
+/* El examen más cercano, como una tarjeta amarilla */
+:root[data-season='futbol'] .exam--hot {
+  background: #ffd23f;
+  color: #1a1400;
+  transform: rotate(-1deg);
+}
+:root[data-season='futbol'] .empty::before {
+  content: '⚽';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+:root[data-season='futbol'] .th-toast {
+  background: #0a1a10;
+  border: 2px solid #ffd23f;
+  color: #fff;
+  font-family: var(--font-fb);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+}
+
+.fb-lines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 45vh;
+}
+/* Balón que cruza rodando de vez en cuando */
+.fb-ball {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  animation: fb-roll 26s linear infinite;
+  animation-delay: 3s;
+  transform: translateX(-60px);
+}
+@keyframes fb-roll {
+  0% {
+    transform: translateX(-60px) rotate(0deg);
+  }
+  40%,
+  100% {
+    transform: translateX(110vw) rotate(1080deg);
+  }
+}
+@media (max-width: 899px) {
+  .fb-ball {
+    bottom: calc(var(--tabbar-h) + 6px);
+  }
+}

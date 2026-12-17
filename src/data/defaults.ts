@@ -63,6 +63,8 @@ export const initialState = (): State => ({
   showHolidays: true,
   holidayColor: 'subj-rojo',
   theme: 'nocta',
+  teamFootball: '',
+  teamBasket: '',
 });
 
 /** Primer color de la rotación que aún no usa ninguna asignatura (o el siguiente en rotación si están todos). */

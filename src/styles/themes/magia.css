@@ -1,0 +1,151 @@
+/* Escuela de magia: castillo a la luz de las velas, oro, granate y pergamino. */
+:root[data-season='magia'] {
+  --bg-000: #120c15;
+  --bg-100: #1b1320;
+  --bg-200: #261b2c;
+  --line: #3e2e3f;
+  --ink: #f3e9d2;
+  --ink-muted: #bfa98a;
+  --accent: #e8c26a;
+  --accent-ink: #2a1605;
+  --exam: #d9534f;
+  --scrim: rgba(8, 4, 10, 0.8);
+  --font-mg: 'Cinzel Decorative', 'Cinzel', serif;
+  background: radial-gradient(90% 60% at 50% -10%, rgba(255, 180, 80, 0.16), transparent 70%), linear-gradient(#161019, #0e0911) fixed;
+}
+:root[data-season='magia'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-mg);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+:root[data-season='magia'] .display {
+  color: #e8c26a;
+  text-shadow: 0 0 14px rgba(232, 194, 106, 0.35), 0 2px 0 #4a2a0a;
+}
+:root[data-season='magia'] .logo::after {
+  content: ' 🪄';
+}
+:root[data-season='magia'] .section {
+  color: #e8c26a;
+  font-family: var(--font-mg);
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+/* Tarjetas con filete dorado, como un pergamino enmarcado */
+:root[data-season='magia'] :is(.task, .exam, .note-card, .backup, .subject-edit) {
+  border: 1px solid rgba(232, 194, 106, 0.28);
+  box-shadow: inset 0 0 0 3px rgba(18, 12, 21, 0.6), inset 0 0 0 4px rgba(232, 194, 106, 0.12);
+}
+:root[data-season='magia'] .btn:not(.btn--secondary),
+:root[data-season='magia'] .fab {
+  background: linear-gradient(#8a2232, #5e1320);
+  color: #f3d28a;
+  border: 1px solid #e8c26a;
+  font-family: var(--font-mg);
+}
+:root[data-season='magia'] .empty::before {
+  content: '🦉';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+:root[data-season='magia'] .th-toast {
+  background: linear-gradient(#f3e4c0, #e3cc9a);
+  color: #3a2208;
+  border: 2px solid #a87b23;
+  font-family: var(--font-mg);
+  font-weight: 700;
+  box-shadow: 0 0 30px rgba(232, 194, 106, 0.4);
+}
+
+.mg-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 30% at 50% 0%, rgba(255, 170, 70, 0.12), transparent 70%);
+}
+/* Velas flotando arriba, que suben y bajan */
+.mg-candles {
+  position: absolute;
+  top: 26px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  justify-content: space-between;
+}
+.mg-candle {
+  position: relative;
+  width: 8px;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(#f6eedb, #cdbf9f);
+  opacity: 0.7;
+  animation: mg-float 6s ease-in-out infinite;
+}
+.mg-candle:nth-child(2n) {
+  height: 26px;
+  margin-top: 14px;
+}
+.mg-flame {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  margin-left: -4px;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #fff6c9, #ffb84d 60%, transparent 70%);
+  box-shadow: 0 0 14px 4px rgba(255, 180, 80, 0.45);
+  animation: mg-flicker 0.6s ease-in-out infinite alternate;
+}
+@keyframes mg-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes mg-flicker {
+  from {
+    transform: scale(1) rotate(-3deg);
+  }
+  to {
+    transform: scale(0.85, 1.1) rotate(3deg);
+  }
+}
+/* Bola dorada con alas que cruza zigzagueando */
+.mg-ball {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  filter: drop-shadow(0 0 8px rgba(232, 194, 106, 0.8));
+  transform: translateX(-80px);
+  animation: mg-zip 22s ease-in-out infinite;
+  animation-delay: 5s;
+}
+@keyframes mg-zip {
+  0% {
+    transform: translate(-80px, 0);
+  }
+  8% {
+    transform: translate(25vw, -60px);
+  }
+  16% {
+    transform: translate(50vw, 40px);
+  }
+  24% {
+    transform: translate(75vw, -30px);
+  }
+  32%,
+  100% {
+    transform: translate(110vw, 10px);
+  }
+}
+@media (max-width: 899px) {
+  .mg-candles {
+    top: 4px;
+    transform: scale(0.7);
+    transform-origin: top center;
+  }
+}

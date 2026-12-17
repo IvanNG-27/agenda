@@ -1,0 +1,119 @@
+/* Galaxia lejana: espacio profundo, letras amarillas, brillo de sable de luz y salto al hiperespacio. */
+:root[data-season='galaxia'] {
+  --bg-000: #03040a;
+  --bg-100: #0a0d18;
+  --bg-200: #121729;
+  --line: #222a44;
+  --ink: #e9eef9;
+  --ink-muted: #8f9bbf;
+  --accent: #4fc3ff;
+  --accent-ink: #00131f;
+  --exam: #ff4d4d;
+  --scrim: rgba(0, 0, 4, 0.82);
+  --font-gx: 'Orbitron', 'Eurostile', sans-serif;
+  background: radial-gradient(60% 40% at 80% 10%, rgba(80, 110, 255, 0.12), transparent 70%), #03040a;
+}
+:root[data-season='galaxia'] :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-gx);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-season='galaxia'] .display {
+  color: #ffe81f;
+  text-shadow: 0 0 18px rgba(255, 232, 31, 0.25);
+}
+:root[data-season='galaxia'] .logo::after {
+  content: ' 🌌';
+}
+:root[data-season='galaxia'] .section {
+  color: #8fd8ff;
+  font-family: var(--font-gx);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+/* Botones con brillo de sable de luz */
+:root[data-season='galaxia'] .btn:not(.btn--secondary),
+:root[data-season='galaxia'] .fab {
+  background: #e9f8ff;
+  color: #00131f;
+  box-shadow: 0 0 0 2px #4fc3ff, 0 0 16px 3px rgba(79, 195, 255, 0.7);
+  font-family: var(--font-gx);
+}
+:root[data-season='galaxia'] :is(.task, .exam, .note-card, .backup) {
+  border: 1px solid rgba(79, 195, 255, 0.14);
+}
+:root[data-season='galaxia'] .exam--hot {
+  box-shadow: 0 0 0 2px #ff4d4d, 0 0 18px rgba(255, 77, 77, 0.6);
+}
+:root[data-season='galaxia'] .empty::before {
+  content: '✨';
+  display: block;
+  font-size: 26px;
+  margin-bottom: var(--space-2);
+}
+:root[data-season='galaxia'] .th-toast {
+  background: rgba(3, 4, 10, 0.92);
+  border: 1px solid rgba(255, 232, 31, 0.5);
+  color: #ffe81f;
+  font-family: var(--font-gx);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.gx-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.75;
+  animation: gx-twinkle 4s ease-in-out infinite;
+}
+.gx-star:nth-child(3n) {
+  animation-duration: 6s;
+  opacity: 0.45;
+}
+@keyframes gx-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+.gx-planet {
+  position: absolute;
+  right: -60px;
+  bottom: -80px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #39425f, #141a2c 60%, #05070d);
+  box-shadow: -20px -10px 60px rgba(79, 195, 255, 0.12);
+  opacity: 0.85;
+}
+/* Salto al hiperespacio al terminar una tarea: rayas que salen del centro */
+.gx-hyper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(220, 235, 255, 0.5) 0deg 0.6deg, transparent 0.6deg 7deg);
+  mask: radial-gradient(circle at 50% 50%, transparent 8%, #000 30%, transparent 75%);
+  animation: gx-jump 0.9s ease-out forwards;
+}
+@keyframes gx-jump {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@media (max-width: 899px) {
+  .gx-planet {
+    width: 180px;
+    height: 180px;
+    bottom: calc(var(--tabbar-h) - 60px);
+  }
+}

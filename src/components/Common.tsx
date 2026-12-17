@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useUI } from '../ui';
+import { useStore } from '../data/store';
+import { pickPhrase, themeInfo } from '../themes/registry';
 
 export function SectionHeader({ children, count, tone }: { children: ReactNode; count?: number; tone?: 'exam' }) {
   return (
@@ -11,7 +13,14 @@ export function SectionHeader({ children, count, tone }: { children: ReactNode; 
 }
 
 export function Empty({ children = 'Todo hecho por hoy' }: { children?: ReactNode }) {
-  return <p className="empty">{children}</p>;
+  const phrases = themeInfo(useStore().theme).empty;
+  const [quote] = useState(() => (phrases.length ? pickPhrase(phrases) : ''));
+  return (
+    <p className="empty">
+      {children}
+      {quote && phrases.includes(quote) && <span className="empty__quote">{quote}</span>}
+    </p>
+  );
 }
 
 /** Primera vez: aún no hay asignaturas ni eventos. */

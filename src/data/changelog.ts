@@ -8,6 +8,14 @@ export type Release = { version: string; changes: string[] };
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.11.2',
+    changes: [
+      '🎨 Ocho temas nuevos en Ajustes → Tema: Río de sakura, Fútbol, Baloncesto, Anime, Motociclismo, Escuela de magia, Galaxia lejana y Reinos de leyenda.',
+      '⚽🏀 En Fútbol y Baloncesto elige tu equipo (español o europeo): sale su escudo con los colores del club.',
+      'Cada tema tiene sus letras, su decoración y sus guiños: al terminar una tarea y cuando no tienes nada pendiente.',
+    ],
+  },
+  {
     version: '1.11.1',
     changes: [
       '🌴 Nuevo en Ajustes → Tema: además del de siempre, elige «Atardecer neón» (rosa neón, palmeras y letras de cartel).',
