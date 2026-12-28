@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useUI } from '../ui';
-import { useStore } from '../data/store';
+import { useStore, useToday } from '../data/store';
 import { pickPhrase, themeInfo } from '../themes/registry';
+import { isIncursion } from '../lib/season';
 
 export function SectionHeader({ children, count, tone }: { children: ReactNode; count?: number; tone?: 'exam' }) {
   return (
@@ -12,8 +13,12 @@ export function SectionHeader({ children, count, tone }: { children: ReactNode; 
   );
 }
 
+// Durante la incursión (28 dic 2026 – 1 ene 2027) mandan sus frases, no las del tema elegido
+const INCURSION_EMPTY = ['Nada pendiente. Doom vigila igualmente.', 'Ni una tarea en Tierra-616. Todo en orden.', 'Calma antes del Doomsday.'];
+
 export function Empty({ children = 'Todo hecho por hoy' }: { children?: ReactNode }) {
-  const phrases = themeInfo(useStore().theme).empty;
+  const theme = themeInfo(useStore().theme).empty;
+  const phrases = isIncursion(useToday()) ? INCURSION_EMPTY : theme;
   const [quote] = useState(() => (phrases.length ? pickPhrase(phrases) : ''));
   return (
     <p className="empty">

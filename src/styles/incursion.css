@@ -1,0 +1,721 @@
+/* Incursión (Avengers: Doomsday), del 28 de diciembre de 2026 al 1 de enero de 2027. Todo cuelga de
+   :root[data-season='doomsday'], que solo se pone esos días (src/components/Incursion.tsx). */
+
+:root[data-season="doomsday"] {
+  /* Latveria de noche: negro verdoso, hierro y el verde de Doom; rojo de incursión para lo urgente */
+  --bg-000: #030504;
+  --bg-100: #07100b;
+  --bg-200: #0d1a13;
+  --line: #1d3326;
+  --ink: #eef5ef;
+  --ink-muted: #9db3a4;
+  --accent: #3ddc84;
+  --accent-ink: #02140a;
+  --exam: #ff4b3e;
+  --hot-track: rgba(2, 20, 10, 0.3);
+  --scrim: rgba(2, 6, 4, 0.84);
+  --ic-green: #3ddc84;
+  --ic-iron: #a9b6ad;
+  --ic-red: #ff4b3e;
+  --ic-white: #fff4ea;
+  --ic-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-doom: "Cinzel", Georgia, serif;
+  background: #030504;
+  color-scheme: dark;
+}
+
+:root[data-season="doomsday"] :is(body, .main, .page, .shell, .mobile) {
+  background: transparent;
+}
+
+:root[data-season="doomsday"] :is(.sidebar, .panel) {
+  background: color-mix(in srgb, var(--bg-100) 84%, transparent);
+}
+
+:root[data-season="doomsday"] ::selection {
+  background: rgba(61, 220, 132, 0.35);
+  color: var(--ink);
+}
+
+/* La voz de Doom: mayúsculas talladas en hierro */
+:root[data-season="doomsday"]
+  :is(.display, .logo, .form__title, .welcome__title) {
+  font-family: var(--font-doom);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 1px 0 #000,
+    0 2px 18px rgba(61, 220, 132, 0.18);
+}
+
+:root[data-season="doomsday"] .logo {
+  color: var(--ic-green);
+}
+
+:root[data-season="doomsday"] .section {
+  font-family: var(--font-doom);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ic-green);
+}
+
+:root[data-season="doomsday"] .section--exam {
+  color: var(--ic-red);
+}
+
+:root[data-season="doomsday"] :is(.btn:not(.btn--secondary), .fab) {
+  background: var(--ic-green);
+  color: var(--accent-ink);
+  transition:
+    transform 160ms var(--ic-ease),
+    background-color 160ms ease;
+}
+
+:root[data-season="doomsday"] :is(.btn:not(.btn--secondary), .fab):hover {
+  background: #5ff09d;
+}
+
+:root[data-season="doomsday"] :is(.btn, .fab):active {
+  transform: scale(0.97);
+}
+
+:root[data-season="doomsday"] .fab {
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.5),
+    0 0 0 4px rgba(61, 220, 132, 0.16);
+}
+
+:root[data-season="doomsday"] .menu__item.is-active {
+  background: rgba(61, 220, 132, 0.12);
+  box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.28);
+}
+
+/* El examen más cercano arde con la luz de la incursión */
+:root[data-season="doomsday"] .exam--hot {
+  box-shadow:
+    0 0 0 1.5px var(--ic-red),
+    0 10px 34px rgba(255, 75, 62, 0.35);
+}
+
+/* El contenido deja sitio a la cuenta atrás */
+@media (min-width: 900px) {
+  :root[data-season="doomsday"] .main:not(.main--fill) {
+    padding-bottom: 190px;
+  }
+}
+
+@media (max-width: 899px) {
+  :root[data-season="doomsday"] .page {
+    padding-top: calc(var(--space-5) + 84px + env(safe-area-inset-top));
+  }
+}
+
+/* ---------- Cielo ---------- */
+
+.ic-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  --heat: 0;
+}
+
+.ic-stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  opacity: calc(1 - var(--heat) * 0.75);
+}
+
+/* La luz de la otra Tierra va tiñendo el cielo: primero verde de Doom, al final rojo y blanco de incursión */
+.ic-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      90% 70% at 62% 30%,
+      rgba(255, 75, 62, calc(var(--heat) * 0.42)),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 55% at 62% 30%,
+      rgba(255, 244, 234, calc(var(--heat) * 0.16)),
+      transparent 60%
+    ),
+    radial-gradient(
+      120% 80% at 50% 110%,
+      rgba(61, 220, 132, 0.12),
+      transparent 60%
+    );
+}
+
+.ic-bg[data-over] .ic-sky {
+  background:
+    radial-gradient(
+      120% 80% at 50% 110%,
+      rgba(61, 220, 132, 0.22),
+      transparent 62%
+    ),
+    radial-gradient(
+      60% 40% at 50% -10%,
+      rgba(255, 244, 234, 0.08),
+      transparent 70%
+    );
+}
+
+/* Tierra-10005: mide 100vmax y se escala; cada hora da un paso hacia nosotros */
+.ic-planet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vmax;
+  height: 100vmax;
+  transform-origin: 50% 50%;
+  transition: transform 3.2s var(--ic-ease);
+  will-change: transform;
+}
+
+.ic-planet__globe {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  /* Atmósfera encendida por la incursión */
+  box-shadow:
+    0 0 6vmax 0.6vmax rgba(255, 75, 62, 0.55),
+    0 0 1.4vmax 0.2vmax rgba(255, 244, 234, 0.7);
+}
+
+.ic-planet__surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  animation: ic-spin 240s linear infinite;
+}
+
+/* La superficie se calcula a trozos al abrir: aparece cuando está lista */
+.ic-planet__surface.is-ready {
+  opacity: 1;
+}
+
+.ic-planet__globe {
+  background: #0b0f0d;
+}
+
+@keyframes ic-spin {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Volumen: la cara de abajo a la izquierda en sombra y un borde que brilla en rojo */
+.ic-planet__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 62% 30%,
+      rgba(255, 244, 234, 0.18),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 52%,
+      rgba(255, 75, 62, 0.28) 66%,
+      rgba(40, 0, 0, 0.6) 71%
+    ),
+    linear-gradient(
+      222deg,
+      transparent 34%,
+      rgba(3, 5, 4, 0.78) 70%,
+      rgba(3, 5, 4, 0.96) 100%
+    );
+}
+
+/* Onda de choque cada vez que pasa una hora */
+.ic-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.5vmax solid rgba(255, 244, 234, 0.85);
+  opacity: 0;
+  animation: ic-wave 2.4s var(--ic-ease) 0.4s;
+}
+
+@keyframes ic-wave {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* ---------- Cuenta atrás ---------- */
+
+.ic-hud {
+  position: fixed;
+  z-index: 35;
+  left: calc(
+    var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2
+  );
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(660px, calc(100vw - var(--sidebar-w) - var(--panel-w) - 48px));
+  padding: 14px 16px 12px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #050b07 92%, transparent);
+  border: 1px solid rgba(169, 182, 173, 0.18);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  transform: translateX(-50%);
+}
+
+.ic-hud__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.ic-hud__mask {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--ic-green);
+}
+
+.ic-hud__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 12px/1 var(--font-doom);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ic-green);
+}
+
+.ic-hud__route {
+  color: var(--ic-iron);
+}
+
+.ic-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(169, 182, 173, 0.08);
+  color: var(--ic-iron);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ic-ease),
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.ic-btn:hover {
+  background: rgba(61, 220, 132, 0.14);
+  color: var(--ink);
+}
+
+.ic-btn:active {
+  transform: scale(0.94);
+}
+
+.ic-btn:focus-visible {
+  outline: 2px solid var(--ic-green);
+  outline-offset: 2px;
+}
+
+.ic-mute[aria-pressed="true"] {
+  color: var(--ic-red);
+}
+
+.ic-hud__body {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.ic-count {
+  display: flex;
+  flex: none;
+  gap: 14px;
+}
+
+.ic-count__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ic-count__num {
+  min-width: 2.1ch;
+  font: 900 44px/1 var(--font-doom);
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ic-white);
+  text-shadow: 0 0 22px rgba(255, 75, 62, 0.35);
+}
+
+/* Cada hora que cae, el número de horas entra con un golpe y un poco de desenfoque */
+.ic-count__num--hour {
+  animation: ic-hour 900ms var(--ic-ease);
+}
+
+@keyframes ic-hour {
+  0% {
+    opacity: 0;
+    transform: translateY(-40%) scale(1.15);
+    filter: blur(6px);
+    color: var(--ic-red);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.ic-count__num--sec {
+  color: var(--ic-iron);
+}
+
+.ic-count__lab {
+  font: 600 10px/1 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.ic-hud__text {
+  flex: 1;
+  min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid rgba(169, 182, 173, 0.16);
+}
+
+.ic-hud__stage {
+  display: block;
+  font: 700 17px/1.2 var(--font-doom);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ic-red);
+}
+
+.ic-hud__quote {
+  margin: 5px 0 0;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--ink-muted);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Las 96 horas de la incursión: las que han caído, en rojo; la actual, latiendo */
+.ic-ticks {
+  display: grid;
+  grid-template-columns: repeat(96, minmax(0, 1fr));
+  gap: 2px;
+  height: 5px;
+  margin-top: 12px;
+}
+
+.ic-ticks span {
+  border-radius: 1px;
+  background: rgba(169, 182, 173, 0.16);
+}
+
+.ic-ticks .is-gone {
+  background: rgba(255, 75, 62, 0.75);
+}
+
+.ic-ticks .is-now {
+  background: var(--ic-white);
+  animation: ic-now 1.6s ease-in-out infinite;
+}
+
+@keyframes ic-now {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* La última hora: el panel se pone al rojo */
+.ic-hud[data-final] {
+  border-color: rgba(255, 75, 62, 0.55);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(255, 75, 62, 0.25);
+}
+
+/* Versión reducida: solo la cuenta atrás */
+.ic-hud.is-mini {
+  width: auto;
+  padding: 10px 12px 10px 14px;
+}
+
+.ic-hud.is-mini .ic-hud__route,
+.ic-hud.is-mini .ic-hud__text,
+.ic-hud.is-mini .ic-ticks,
+.ic-hud.is-mini .ic-count__lab {
+  display: none;
+}
+
+.ic-hud.is-mini .ic-hud__body {
+  margin-top: 6px;
+}
+
+.ic-hud.is-mini .ic-count {
+  gap: 10px;
+}
+
+.ic-hud.is-mini .ic-count__num {
+  font-size: 26px;
+}
+
+/* Año nuevo */
+.ic-ny {
+  display: block;
+  margin-top: 10px;
+  font: 900 44px/1 var(--font-doom);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ic-white);
+  text-shadow: 0 0 26px rgba(61, 220, 132, 0.4);
+}
+
+.ic-hud--ny .ic-hud__quote {
+  -webkit-line-clamp: unset;
+}
+
+/* Frase al terminar una tarea */
+.ic-toast {
+  position: fixed;
+  z-index: 45;
+  left: calc(
+    var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2
+  );
+  bottom: calc(200px + env(safe-area-inset-bottom));
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #0d1a13;
+  border: 1px solid rgba(61, 220, 132, 0.35);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  font: 700 15px/1.35 var(--font-doom);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--ic-green);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: ic-toast 3.2s var(--ic-ease) forwards;
+}
+
+@keyframes ic-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.96);
+  }
+  10%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* El impacto a medianoche: todo se vuelve blanco */
+.ic-impact {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 56% 40%,
+    #fff,
+    #fff4ea 40%,
+    #ff4b3e 100%
+  );
+  animation: ic-impact 2.4s var(--ic-ease) forwards;
+}
+
+@keyframes ic-impact {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Móvil: la cuenta atrás, arriba y compacta ---------- */
+@media (max-width: 899px) {
+  .ic-hud {
+    top: calc(8px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    padding: 9px 10px 9px 12px;
+    border-radius: 14px;
+    transform: none;
+  }
+
+  .ic-hud__route,
+  .ic-hud__quote,
+  .ic-count__lab {
+    display: none;
+  }
+
+  .ic-fold {
+    display: none;
+  }
+
+  .ic-hud__mask {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Fila única: máscara · cuenta atrás · fase · silenciar */
+  .ic-hud__label {
+    visibility: hidden;
+  }
+
+  .ic-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ic-hud__top {
+    min-height: 0;
+  }
+
+  .ic-hud__body {
+    position: absolute;
+    left: 44px;
+    right: 52px;
+    top: 9px;
+    height: 32px;
+    margin: 0;
+    gap: 12px;
+  }
+
+  .ic-hud__text {
+    padding-left: 12px;
+  }
+
+  .ic-hud__stage {
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+  }
+
+  .ic-hud--ny .ic-hud__label {
+    visibility: visible;
+  }
+
+  .ic-count {
+    gap: 8px;
+  }
+
+  .ic-count__unit {
+    flex-direction: row;
+  }
+
+  .ic-count__num {
+    font-size: 22px;
+    min-width: 1.9ch;
+  }
+
+  .ic-ticks {
+    margin-top: 9px;
+    height: 3px;
+    gap: 1px;
+  }
+
+  .ic-hud.is-mini .ic-ticks {
+    display: grid;
+  }
+
+  .ic-hud--ny .ic-hud__quote {
+    display: block;
+  }
+
+  .ic-ny {
+    font-size: 28px;
+    margin-top: 6px;
+  }
+
+  .ic-toast {
+    left: 50%;
+    bottom: calc(
+      var(--tabbar-h) + var(--fab) + 40px + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+@media (max-width: 359px) {
+  .ic-hud__text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-planet {
+    transition: none;
+  }
+
+  .ic-planet__surface,
+  .ic-wave,
+  .ic-count__num--hour,
+  .ic-ticks .is-now {
+    animation: none;
+  }
+
+  .ic-toast {
+    animation-name: ic-toast-still;
+  }
+
+  .ic-impact {
+    animation-duration: 1.2s;
+  }
+
+  @keyframes ic-toast-still {
+    0%,
+    86% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 0);
+    }
+  }
+}
