@@ -719,3 +719,43 @@
     }
   }
 }
+
+/* Aviso cuando el navegador no deja que la música empiece sola: cualquier toque la arranca */
+.ic-unlock {
+  position: fixed;
+  z-index: 36;
+  left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2);
+  bottom: calc(190px + env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #0d1a13;
+  border: 1px solid rgba(61, 220, 132, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  font: 600 13px/1.2 var(--font-sans);
+  color: var(--ic-green);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: ic-unlock 2s ease-in-out infinite;
+}
+
+@keyframes ic-unlock {
+  50% {
+    border-color: rgba(61, 220, 132, 0.15);
+  }
+}
+
+@media (max-width: 899px) {
+  .ic-unlock {
+    left: 50%;
+    top: calc(78px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-unlock {
+    animation: none;
+  }
+}

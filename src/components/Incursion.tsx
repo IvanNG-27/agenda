@@ -49,7 +49,7 @@ const STAGES: [number, string][] = [
 const stageFor = (hoursLeft: number) =>
   STAGES.find(([h]) => hoursLeft > h)?.[1] ?? STAGES[STAGES.length - 1][1];
 
-// Una frase por hora
+// Frases: una al azar cada vez que se abre la app
 const QUOTES = [
   "Todo muere. Tú, yo, todo el mundo en este planeta… y al final, el universo entero.",
   "Dos Tierras, un mismo cielo. Cuando se toquen, solo quedará una.",
@@ -145,6 +145,25 @@ function ChevronIcon({ up }: { up: boolean }) {
 
 const MUTE_KEY = "nocta:incursion-mute";
 const MINI_KEY = "nocta:incursion-mini";
+const QUOTE_KEY = "nocta:incursion-frase";
+
+/** Una frase al azar cada vez que se abre la app, distinta de la de la última vez. */
+function pickQuote() {
+  let last = -1;
+  try {
+    last = Number(localStorage.getItem(QUOTE_KEY) ?? -1);
+  } catch {
+    /* sin almacenamiento, al azar sin más */
+  }
+  let i = Math.floor(Math.random() * (QUOTES.length - 1));
+  if (i >= last && last >= 0) i++;
+  try {
+    localStorage.setItem(QUOTE_KEY, String(i));
+  } catch {
+    /* no se recuerda */
+  }
+  return QUOTES[i];
+}
 const readFlag = (k: string) => {
   try {
     return localStorage.getItem(k) === "1";
@@ -162,15 +181,17 @@ const saveFlag = (k: string, v: boolean) => {
 
 /**
  * La canción en bucle. Los navegadores no dejan que suene sola al abrir la página: si no puede, empieza con la
- * primera pulsación o tecla. Se para con la pestaña oculta y al silenciarla (se recuerda en este dispositivo).
+ * primera pulsación o tecla. Sigue sonando con la pestaña oculta o la ventana minimizada; solo se para al silenciarla (se recuerda en este dispositivo).
  */
 function useMusic() {
   const [muted, setMuted] = useState(() => readFlag(MUTE_KEY));
+  const [blocked, setBlocked] = useState(false);
   const ref = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     const a = new Audio(`${import.meta.env.BASE_URL}doomsday/incursion.m4a`);
     a.loop = true;
-    a.preload = "none";
+    a.preload = "auto"; // descargada de antemano: al primer toque suena al instante
+    a.addEventListener("playing", () => setBlocked(false));
     ref.current = a;
     return () => {
       a.pause();
@@ -186,44 +207,59 @@ function useMusic() {
       a.pause();
       return;
     }
-    let raf = 0;
+    // Subida de volumen con un temporizador (no con requestAnimationFrame, que se detiene con la pestaña oculta)
+    let fade = 0;
     const fadeIn = () => {
       const t0 = performance.now();
-      const step = (t: number) => {
-        a.volume = Math.min(0.6, ((t - t0) / 1600) * 0.6);
-        if (a.volume < 0.6) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
+      window.clearInterval(fade);
+      fade = window.setInterval(() => {
+        a.volume = Math.min(0.6, ((performance.now() - t0) / 1600) * 0.6);
+        if (a.volume >= 0.6) window.clearInterval(fade);
+      }, 40);
     };
     const start = () => {
-      if (document.hidden || !a.paused) return;
+      if (!a.paused) return;
       a.volume = 0;
-      a.play().then(fadeIn, () => {
-        /* bloqueada hasta que el usuario toque algo */
+      a.play().then(fadeIn, (err: DOMException) => {
+        // El navegador no deja que suene sin que se toque la página: se avisa y suena al primer toque o tecla
+        if (err?.name === "NotAllowedError") setBlocked(true);
       });
     };
     const onGesture = (e: Event) => {
       if ((e.target as Element | null)?.closest?.(".ic-mute")) return; // ese botón ya decide por sí mismo
       start();
     };
-    const onVisible = () => (document.hidden ? a.pause() : start());
+    // Al volver a la app, si el sistema la había parado (p. ej. el móvil), sigue sonando
+    const onVisible = () => {
+      if (!document.hidden) start();
+    };
     start();
-    window.addEventListener("pointerdown", onGesture);
-    window.addEventListener("keydown", onGesture);
+    // Solo estos eventos cuentan como «el usuario ha tocado la página» para el navegador. En el móvil,
+    // pointerdown no vale (por eso a veces no sonaba): hace falta soltar el dedo (pointerup/touchend) o un clic.
+    const GESTURES = ["pointerup", "touchend", "click", "keydown", "mousedown"] as const;
+    GESTURES.forEach((g) => window.addEventListener(g, onGesture, { capture: true, passive: true }));
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onVisible);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointerdown", onGesture);
-      window.removeEventListener("keydown", onGesture);
+      window.clearInterval(fade);
+      GESTURES.forEach((g) => window.removeEventListener(g, onGesture, { capture: true }));
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onVisible);
     };
   }, [muted]);
   const toggle = () => {
     const next = !muted;
     saveFlag(MUTE_KEY, next);
+    const a = ref.current;
+    // Al reactivarla, play() tiene que llamarse aquí mismo, dentro del toque (Safari no lo permite después)
+    if (a && !next && a.paused) {
+      a.volume = 0.6;
+      a.play().catch(() => {});
+    }
+    if (a && next) a.pause();
     setMuted(next);
   };
-  return { muted, toggle };
+  return { muted, blocked: blocked && !muted, toggle };
 }
 
 /** Al marcar una tarea como hecha, una frase. */
@@ -394,7 +430,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function IncursionDecor({ tasks }: { tasks: Task[] }) {
   const now = useNow();
-  const { muted, toggle } = useMusic();
+  const { muted, blocked, toggle } = useMusic();
   const [mini, setMini] = useState(() => readFlag(MINI_KEY));
   const line = useDoneLine(tasks);
   const surface = useRef<HTMLCanvasElement>(null);
@@ -445,7 +481,7 @@ export function IncursionDecor({ tasks }: { tasks: Task[] }) {
   const m = Math.floor((left % HOUR) / 60_000);
   const s = Math.floor((left % 60_000) / 1000);
   const stage = stageFor(hoursLeft);
-  const quote = QUOTES[hour % QUOTES.length];
+  const [quote] = useState(pickQuote);
   const spoken = `Incursión: faltan ${d} días, ${h} horas y ${m} minutos para el impacto. ${stage}.`;
   const toggleMini = () => {
     saveFlag(MINI_KEY, !mini);
@@ -463,6 +499,12 @@ export function IncursionDecor({ tasks }: { tasks: Task[] }) {
     >
       <SoundIcon muted={muted} />
     </button>
+  );
+  // Si el navegador ha bloqueado la música hasta que se toque la página, se dice (y el toque la arranca)
+  const unlock = blocked && (
+    <p className="ic-unlock" role="status">
+      Toca la pantalla para que empiece la música
+    </p>
   );
 
   return (
@@ -586,6 +628,7 @@ export function IncursionDecor({ tasks }: { tasks: Task[] }) {
         </div>
       )}
       {impact && <div className="ic-impact" aria-hidden="true" />}
+      {unlock}
     </>
   );
 }

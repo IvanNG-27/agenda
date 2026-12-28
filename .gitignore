@@ -9,6 +9,7 @@ dist-desktop
 *.tsbuildinfo
 instaladores
 *-debug.log
+music
 
 # Secretos y certificados: nunca al repositorio
 .env
