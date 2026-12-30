@@ -168,7 +168,7 @@
     );
 }
 
-/* Tierra-10005: mide 100vmax y se escala; cada hora da un paso hacia nosotros */
+/* Tierra-1438: mide 100vmax y se escala; cada hora da un paso hacia nosotros */
 .ic-planet {
   position: absolute;
   top: 0;
@@ -724,7 +724,9 @@
 .ic-unlock {
   position: fixed;
   z-index: 36;
-  left: calc(var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2);
+  left: calc(
+    var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2
+  );
   bottom: calc(190px + env(safe-area-inset-bottom));
   margin: 0;
   padding: 9px 16px;
@@ -756,6 +758,252 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ic-unlock {
+    animation: none;
+  }
+}
+
+/* ---------- Señal Omega: la cápsula de escape de Tierra-1438 (a 24 horas del impacto) ---------- */
+
+.ic-pod {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 32; /* sobre el contenido, por debajo de la cuenta atrás y de los diálogos */
+  pointer-events: none;
+  transform: translate(var(--sx), var(--sy)) scale(0.34);
+  animation: ic-pod-fly 19s cubic-bezier(0.5, 0.02, 0.86, 0.48) forwards;
+  will-change: transform;
+}
+
+/* Despega despacio del borde del planeta y acelera hacia nosotros hasta salir por abajo a la izquierda */
+@keyframes ic-pod-fly {
+  0% {
+    transform: translate(var(--sx), var(--sy)) scale(0.34);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--ex), var(--ey)) scale(1.3);
+    opacity: 1;
+  }
+}
+
+.ic-pod__ship {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  filter: drop-shadow(0 0 14px rgba(255, 179, 71, 0.7)) drop-shadow(0 0 3px rgba(255, 244, 234, 0.6));
+}
+
+.ic-pod__ship svg {
+  display: block;
+}
+
+.ic-pod__flame {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: ic-flame 120ms ease-in-out infinite alternate;
+}
+
+@keyframes ic-flame {
+  to {
+    transform: scaleX(0.78) scaleY(0.9);
+    opacity: 0.85;
+  }
+}
+
+.ic-pod__beacon {
+  animation: ic-beacon 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes ic-beacon {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* Destello al soltarse del planeta */
+.ic-pod__burst {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 234, 0.95),
+    rgba(255, 179, 71, 0.5) 30%,
+    transparent 68%
+  );
+  opacity: 0;
+  animation: ic-burst 1.6s var(--ic-ease);
+}
+
+@keyframes ic-burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* La transmisión, con sus subtítulos */
+.ic-omega {
+  position: fixed;
+  z-index: 36;
+  left: calc(
+    var(--sidebar-w) + (100vw - var(--sidebar-w) - var(--panel-w)) / 2
+  );
+  bottom: calc(200px + env(safe-area-inset-bottom));
+  width: min(560px, calc(100vw - var(--sidebar-w) - var(--panel-w) - 48px));
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #16070a 94%, transparent);
+  border: 1px solid rgba(255, 75, 62, 0.5);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.6),
+    0 0 36px rgba(255, 75, 62, 0.18);
+  color: var(--ink);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: ic-omega-in 520ms var(--ic-ease);
+  transition:
+    opacity 600ms ease,
+    transform 600ms var(--ic-ease);
+}
+
+@keyframes ic-omega-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    filter: blur(4px);
+  }
+}
+
+.ic-omega.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.ic-omega__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 12px/1.2 var(--font-doom);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ic-red);
+}
+
+.ic-omega__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ic-red);
+  box-shadow: 0 0 10px var(--ic-red);
+  animation: ic-beacon 0.9s steps(2, jump-none) infinite;
+}
+
+.ic-omega__src {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font: 600 11px/1.2 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c9a7a2;
+}
+
+/* Intensidad de la señal: barras que suben y bajan */
+.ic-omega__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.ic-omega__bars span {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--ic-red);
+  transform-origin: 50% 100%;
+  animation: ic-bar 640ms ease-in-out infinite alternate;
+}
+
+@keyframes ic-bar {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.ic-omega__line {
+  margin: 12px 0 0;
+  font: 600 17px/1.4 var(--font-sans);
+  color: var(--ic-white);
+  text-wrap: balance;
+  animation: ic-line 320ms var(--ic-ease);
+}
+
+/* Cada frase entra con un poco de desenfoque, como una señal que se sintoniza */
+@keyframes ic-line {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+@media (max-width: 899px) {
+  .ic-omega {
+    top: calc(76px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    transform: none;
+  }
+
+  @keyframes ic-omega-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+      filter: blur(4px);
+    }
+  }
+
+  .ic-omega.is-leaving {
+    transform: translateY(-6px);
+  }
+
+  .ic-omega__line {
+    font-size: 15px;
+  }
+
+  .ic-pod__ship svg {
+    width: 134px;
+    height: 57px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-pod {
+    display: none;
+  }
+
+  .ic-omega,
+  .ic-omega__line,
+  .ic-omega__bars span,
+  .ic-omega__dot {
     animation: none;
   }
 }

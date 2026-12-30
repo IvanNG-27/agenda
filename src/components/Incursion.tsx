@@ -1,7 +1,13 @@
 // Incursión (Avengers: Doomsday): del 28 de diciembre de 2026 al 1 de enero de 2027 (src/lib/season.ts → isIncursion).
-// Otra Tierra, la 10005, se acerca a la nuestra hora a hora hasta las 00:00 del 1 de enero; entonces, año nuevo.
+// Otra Tierra, la 1438 (la del Tony Stark que escapa al principio de la peli), se acerca a la nuestra hora a hora hasta las 00:00 del 1 de enero; entonces, año nuevo.
 // Suena la canción del tema en bucle (con botón para silenciarla) y manda sobre cualquier tema elegido.
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import "@fontsource/cinzel/latin-700.css"; // los archivos de la fuente solo se descargan si se usan
 import "@fontsource/cinzel/latin-900.css";
 import "../styles/incursion.css";
@@ -60,7 +66,7 @@ const QUOTES = [
   "Wakanda por siempre.",
   "Los Cuatro Fantásticos han cruzado. Los X-Men, también.",
   "Los nuevos Vengadores* ya están de guardia.",
-  "Tierra-10005 está una hora más cerca. Mira arriba.",
+  "Tierra-1438 está una hora más cerca. Mira arriba.",
   "Latveria no olvida. Termina lo que empezaste.",
   "Doom nunca llega tarde. Tus entregas tampoco deberían.",
   "Cuando choquen los mundos, que te pille con los deberes hechos.",
@@ -183,15 +189,35 @@ const saveFlag = (k: string, v: boolean) => {
  * La canción en bucle. Los navegadores no dejan que suene sola al abrir la página: si no puede, empieza con la
  * primera pulsación o tecla. Sigue sonando con la pestaña oculta o la ventana minimizada; solo se para al silenciarla (se recuerda en este dispositivo).
  */
+// Volumen al que debe sonar la canción ahora mismo (la señal Omega lo baja mientras habla)
+const songLevel = { v: 0.6 };
+
+/** Lleva el volumen de un audio hasta `to` en `ms` milisegundos (con temporizador: sigue con la pestaña oculta). */
+function rampVolume(a: HTMLAudioElement, to: number, ms: number) {
+  const from = a.volume;
+  const t0 = performance.now();
+  const id = window.setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    a.volume = from + (to - from) * (1 - Math.pow(1 - k, 3)); // empieza rápido y se posa suave
+    if (k >= 1) window.clearInterval(id);
+  }, 40);
+  return () => window.clearInterval(id);
+}
+
 function useMusic() {
   const [muted, setMuted] = useState(() => readFlag(MUTE_KEY));
   const [blocked, setBlocked] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const ref = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     const a = new Audio(`${import.meta.env.BASE_URL}doomsday/incursion.m4a`);
     a.loop = true;
     a.preload = "auto"; // descargada de antemano: al primer toque suena al instante
-    a.addEventListener("playing", () => setBlocked(false));
+    a.addEventListener("playing", () => {
+      setBlocked(false);
+      setPlaying(true);
+    });
+    a.addEventListener("pause", () => setPlaying(false));
     ref.current = a;
     return () => {
       a.pause();
@@ -213,8 +239,12 @@ function useMusic() {
       const t0 = performance.now();
       window.clearInterval(fade);
       fade = window.setInterval(() => {
-        a.volume = Math.min(0.6, ((performance.now() - t0) / 1600) * 0.6);
-        if (a.volume >= 0.6) window.clearInterval(fade);
+        const v = Math.min(
+          songLevel.v,
+          ((performance.now() - t0) / 1600) * songLevel.v,
+        );
+        a.volume = v;
+        if (v >= songLevel.v) window.clearInterval(fade);
       }, 40);
     };
     const start = () => {
@@ -236,13 +266,23 @@ function useMusic() {
     start();
     // Solo estos eventos cuentan como «el usuario ha tocado la página» para el navegador. En el móvil,
     // pointerdown no vale (por eso a veces no sonaba): hace falta soltar el dedo (pointerup/touchend) o un clic.
-    const GESTURES = ["pointerup", "touchend", "click", "keydown", "mousedown"] as const;
-    GESTURES.forEach((g) => window.addEventListener(g, onGesture, { capture: true, passive: true }));
+    const GESTURES = [
+      "pointerup",
+      "touchend",
+      "click",
+      "keydown",
+      "mousedown",
+    ] as const;
+    GESTURES.forEach((g) =>
+      window.addEventListener(g, onGesture, { capture: true, passive: true }),
+    );
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("pageshow", onVisible);
     return () => {
       window.clearInterval(fade);
-      GESTURES.forEach((g) => window.removeEventListener(g, onGesture, { capture: true }));
+      GESTURES.forEach((g) =>
+        window.removeEventListener(g, onGesture, { capture: true }),
+      );
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("pageshow", onVisible);
     };
@@ -253,13 +293,315 @@ function useMusic() {
     const a = ref.current;
     // Al reactivarla, play() tiene que llamarse aquí mismo, dentro del toque (Safari no lo permite después)
     if (a && !next && a.paused) {
-      a.volume = 0.6;
+      a.volume = songLevel.v;
       a.play().catch(() => {});
     }
     if (a && next) a.pause();
     setMuted(next);
   };
-  return { muted, blocked: blocked && !muted, toggle };
+  return { muted, blocked: blocked && !muted, playing, song: ref, toggle };
+}
+
+// ---------- Señal Omega: a 24 horas del impacto escapa una cápsula de Tierra-1438 ----------
+
+const SIGNAL_AT = IMPACT - 24 * HOUR; // 31 de diciembre a las 00:00
+const SIGNAL_KEY = "nocta:incursion-omega"; // ya se ha visto en este dispositivo
+const devSignal =
+  import.meta.env.DEV && new URLSearchParams(location.search).has("senal");
+
+// Lo que dice la transmisión y en qué segundo del audio empieza cada frase
+const CUES: [number, string][] = [
+  [1.0, "Señal de emergencia Omega, prioridad uno."],
+  [3.95, "Puede que sea el único sobreviviente de la Tierra-1438, sector 40."],
+  [9.7, "¿Hay alguien más en esta frecuencia? Cambio."],
+  [12.5, "¡El multiverso está implosionando!"],
+  [15.1, "Evento de extinción catastrófico a gran escala…"],
+  [18.4, "¿Alguien puede oírme?"],
+  [20.2, "¿Alguien?"],
+];
+const SIGNAL_LEN = 22.7; // segundos que dura el audio
+const VOICE_DELAY = 1.1; // la canción baja y, un instante después, entra la señal
+
+/** La cápsula de escape: casco de hierro con franja dorada, ojo de buey iluminado, baliza roja y propulsor. */
+function Pod() {
+  // Morro a la izquierda (vuela hacia abajo a la izquierda), propulsor a la derecha
+  return (
+    <svg viewBox="0 0 140 60" width="200" height="86" aria-hidden="true">
+      <defs>
+        <linearGradient id="ic-flame" x1="0" x2="1">
+          <stop offset="0" stopColor="#fff4ea" />
+          <stop offset="0.35" stopColor="#ffb347" />
+          <stop offset="1" stopColor="#ff4b3e" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="ic-hull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4f6f5" />
+          <stop offset="0.45" stopColor="#c3c9c6" />
+          <stop offset="0.8" stopColor="#7d8582" />
+          <stop offset="1" stopColor="#4a514e" />
+        </linearGradient>
+        <linearGradient id="ic-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d6f3ff" />
+          <stop offset="1" stopColor="#2a6a99" />
+        </linearGradient>
+      </defs>
+      <path
+        className="ic-pod__flame"
+        d="M112 21 L140 30 L112 39 Z"
+        fill="url(#ic-flame)"
+      />
+      <path d="M102 22 L114 18 L114 42 L102 38 Z" fill="#3b413f" />
+      <path
+        d="M84 17 L99 6 L106 6 L103 17 Z M84 43 L99 54 L106 54 L103 43 Z"
+        fill="#b3261e"
+      />
+      <path
+        d="M34 17 H104 V43 H34 C22 43 9 36 6 30 C9 24 22 17 34 17 Z"
+        fill="url(#ic-hull)"
+      />
+      <rect
+        x="30"
+        y="19.6"
+        width="72"
+        height="2.6"
+        rx="1.3"
+        fill="#fff"
+        opacity="0.6"
+      />
+      <path
+        d="M48 17 V43 M82 17 V43 M98 17 V43"
+        stroke="#000"
+        strokeOpacity="0.22"
+        strokeWidth="0.6"
+      />
+      <path
+        d="M15 27 C19 22.5 26 20.5 35 20.5 L39 27 Z"
+        fill="url(#ic-glass)"
+        stroke="#1d2321"
+        strokeWidth="0.6"
+      />
+      <text
+        x="66"
+        y="34.6"
+        textLength="50"
+        lengthAdjust="spacingAndGlyphs"
+        textAnchor="middle"
+        fontFamily="'Arial Black', system-ui, sans-serif"
+        fontWeight="800"
+        fontSize="6.4"
+        fill="#1d2321"
+      >
+        STARK SOLUTIONS
+      </text>
+      <rect x="40" y="37.4" width="58" height="1.5" fill="#c9a23a" />
+      <rect x="54" y="15.4" width="6" height="2" rx="0.8" fill="#3b413f" />
+      <circle
+        className="ic-pod__beacon"
+        cx="57"
+        cy="14.6"
+        r="2.4"
+        fill="#ff4b3e"
+      />
+    </svg>
+  );
+}
+
+/**
+ * La señal de emergencia Omega. Se ve una vez por dispositivo: al llegar a 24 horas del impacto (o la primera vez
+ * que se abre la app después). La canción baja con suavidad, se oye la transmisión con sus subtítulos mientras la
+ * cápsula cruza el cielo, y la canción vuelve. Con la música silenciada, solo los subtítulos.
+ */
+function OmegaSignal({
+  now,
+  over,
+  muted,
+  playing,
+  song,
+  planet,
+}: {
+  now: number;
+  over: boolean;
+  muted: boolean;
+  playing: boolean;
+  song: { current: HTMLAudioElement | null };
+  planet: { x: number; y: number; size: number };
+}) {
+  const [seen, setSeen] = useState(() => !devSignal && readFlag(SIGNAL_KEY));
+  const soon = !over && !seen && (devSignal || now >= SIGNAL_AT - 2 * HOUR);
+  const due = soon && (devSignal || now >= SIGNAL_AT);
+  const voice = useRef<HTMLAudioElement | null>(null);
+  const [run, setRun] = useState<{
+    t0: number;
+    geo: Record<string, string>;
+  } | null>(null);
+  const [cue, setCue] = useState(-1);
+  const [leaving, setLeaving] = useState(false);
+
+  // El audio de la señal se prepara un poco antes. Safari solo deja sonar un audio que se haya «desbloqueado»
+  // dentro de un toque: se reproduce en silencio y se para al primer toque.
+  useEffect(() => {
+    if (!soon) return;
+    const v = new Audio(`${import.meta.env.BASE_URL}doomsday/senal-omega.wav`);
+    v.preload = "auto";
+    voice.current = v;
+    let unlocked = false;
+    const unlock = () => {
+      if (unlocked || !v.paused) return;
+      unlocked = true;
+      v.muted = true;
+      v.play().then(
+        () => {
+          if (v.muted) {
+            v.pause();
+            v.currentTime = 0;
+            v.muted = false;
+          }
+        },
+        () => {
+          v.muted = false;
+          unlocked = false;
+        },
+      );
+    };
+    const G = ["pointerup", "touchend", "click", "keydown"] as const;
+    G.forEach((g) =>
+      window.addEventListener(g, unlock, { capture: true, passive: true }),
+    );
+    return () => {
+      G.forEach((g) =>
+        window.removeEventListener(g, unlock, { capture: true }),
+      );
+      v.pause();
+      voice.current = null;
+    };
+  }, [soon]);
+
+  // Empieza cuando toca y, si hay música, cuando ya está sonando (así la señal también se oye)
+  useEffect(() => {
+    if (!due || run || !(muted || playing)) return;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const vmax = Math.max(vw, vh);
+    const cx = (planet.x / 100) * vw;
+    const cy = (planet.y / 100) * vh;
+    const r = ((planet.size / 100) * vmax) / 2;
+    const ex = -0.12 * vw;
+    const ey = 1.12 * vh;
+    const dx = ex - cx;
+    const dy = ey - cy;
+    const len = Math.hypot(dx, dy);
+    const sx = cx + (dx / len) * r * 0.97;
+    const sy = cy + (dy / len) * r * 0.97;
+    setRun({
+      t0: performance.now(),
+      geo: {
+        "--sx": `${sx.toFixed(0)}px`,
+        "--sy": `${sy.toFixed(0)}px`,
+        "--ex": `${ex.toFixed(0)}px`,
+        "--ey": `${ey.toFixed(0)}px`,
+        "--rot": `${((Math.atan2(dy, dx) * 180) / Math.PI - 180).toFixed(1)}deg`,
+      },
+    });
+  }, [due, run, muted, playing, planet.x, planet.y, planet.size]);
+
+  // La secuencia: baja la canción, habla la señal (con subtítulos al compás) y vuelve la canción
+  useEffect(() => {
+    if (!run) return;
+    const a = song.current;
+    const v = voice.current;
+    const stops: (() => void)[] = [];
+    songLevel.v = 0.07;
+    if (a && !a.paused) stops.push(rampVolume(a, songLevel.v, 1400));
+    let voiced = false;
+    const startVoice = window.setTimeout(() => {
+      if (!v || muted) return;
+      v.currentTime = 0;
+      v.muted = false;
+      v.volume = 1;
+      v.play().then(
+        () => (voiced = true),
+        () => {},
+      );
+    }, VOICE_DELAY * 1000);
+    const tick = window.setInterval(() => {
+      // Con audio, manda su reloj; sin él (silenciada o bloqueada), el del sistema
+      const t =
+        voiced && v
+          ? v.currentTime
+          : (performance.now() - run.t0) / 1000 - VOICE_DELAY;
+      let i = -1;
+      CUES.forEach(([at], k) => {
+        if (t >= at) i = k;
+      });
+      setCue(i);
+      if (t >= SIGNAL_LEN || (voiced && v?.ended)) finish();
+    }, 100);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.clearInterval(tick);
+      songLevel.v = 0.6;
+      if (a && !a.paused) rampVolume(a, songLevel.v, 2600); // termina aunque la señal ya se haya ido
+      saveFlag(SIGNAL_KEY, true);
+      setLeaving(true);
+      window.setTimeout(() => {
+        setSeen(true);
+        setRun(null);
+      }, 700);
+    };
+    return () => {
+      window.clearTimeout(startVoice);
+      window.clearInterval(tick);
+      stops.forEach((s) => s());
+      if (!done) songLevel.v = 0.6;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run]);
+
+  // Si se silencia a mitad, la señal también se calla (los subtítulos siguen)
+  useEffect(() => {
+    if (muted) voice.current?.pause();
+  }, [muted]);
+
+  if (!run) return null;
+  return (
+    <>
+      <div
+        className="ic-pod"
+        style={run.geo as CSSProperties}
+        aria-hidden="true"
+      >
+        <div className="ic-pod__burst" />
+        <div className="ic-pod__ship">
+          <Pod />
+        </div>
+      </div>
+      <div
+        className={`ic-omega${leaving ? " is-leaving" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        <div className="ic-omega__head">
+          <span className="ic-omega__dot" />
+          Señal de emergencia · Omega · Prioridad 1
+        </div>
+        <div className="ic-omega__src">
+          Origen: Tierra-1438 · Sector 40 · Frecuencia abierta
+          <span className="ic-omega__bars" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span
+                key={i}
+                style={{ animationDelay: `${(i * 137) % 600}ms` }}
+              />
+            ))}
+          </span>
+        </div>
+        <p key={cue} className="ic-omega__line">
+          {cue >= 0 ? `«${CUES[cue][1]}»` : "Recibiendo transmisión…"}
+        </p>
+      </div>
+    </>
+  );
 }
 
 /** Al marcar una tarea como hecha, una frase. */
@@ -310,7 +652,7 @@ const SH = 512;
 let surfaceBase: Promise<Uint8ClampedArray> | null = null; // se calcula una vez; cada hora solo se vuelve a teñir
 
 /**
- * Continentes, mares, hielo y nubes de Tierra-10005, en un mapa que da la vuelta completa. Se calcula a trozos de
+ * Continentes, mares, hielo y nubes de Tierra-1438, en un mapa que da la vuelta completa. Se calcula a trozos de
  * ~10 ms para no bloquear la app al abrirla.
  */
 function baseSurface(): Promise<Uint8ClampedArray> {
@@ -430,7 +772,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function IncursionDecor({ tasks }: { tasks: Task[] }) {
   const now = useNow();
-  const { muted, blocked, toggle } = useMusic();
+  const { muted, blocked, playing, song, toggle } = useMusic();
   const [mini, setMini] = useState(() => readFlag(MINI_KEY));
   const line = useDoneLine(tasks);
   const surface = useRef<HTMLCanvasElement>(null);
@@ -561,7 +903,7 @@ export function IncursionDecor({ tasks }: { tasks: Task[] }) {
             <DoomMask className="ic-hud__mask" />
             <span className="ic-hud__label">
               Incursión{" "}
-              <span className="ic-hud__route">· Tierra-10005 → Tierra-616</span>
+              <span className="ic-hud__route">· Tierra-1438 → Tierra-616</span>
             </span>
             {muteBtn}
             <button
@@ -627,6 +969,14 @@ export function IncursionDecor({ tasks }: { tasks: Task[] }) {
           {line.text}
         </div>
       )}
+      <OmegaSignal
+        now={now}
+        over={over}
+        muted={muted}
+        playing={playing}
+        song={song}
+        planet={{ x, y, size }}
+      />
       {impact && <div className="ic-impact" aria-hidden="true" />}
       {unlock}
     </>
